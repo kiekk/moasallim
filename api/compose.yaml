@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: moasallim-postgres
+    environment:
+      POSTGRES_DB: moasallim
+      POSTGRES_USER: moasallim
+      POSTGRES_PASSWORD: moasallim
+    ports:
+      - "5432:5432"
+    volumes:
+      - moasallim-data:/var/lib/postgresql/data
+
+volumes:
+  moasallim-data:

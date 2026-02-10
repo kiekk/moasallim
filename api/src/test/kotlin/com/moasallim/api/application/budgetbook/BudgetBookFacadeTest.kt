@@ -1,0 +1,173 @@
+package com.moasallim.api.application.budgetbook
+
+import com.moasallim.api.application.budgetbook.request.BudgetBookCreateRequest
+import com.moasallim.api.application.budgetbook.request.BudgetBookUpdateRequest
+import com.moasallim.api.application.budgetbook.request.JoinByInviteCodeRequest
+import com.moasallim.api.domain.category.CategoryService
+import com.moasallim.api.domain.member.Member
+import com.moasallim.api.domain.member.MemberRepository
+import com.moasallim.api.domain.member.OAuthProvider
+import com.moasallim.api.domain.member.Role
+import com.moasallim.api.support.IntegrationTest
+import com.moasallim.api.support.error.CoreException
+import com.moasallim.api.support.error.ErrorType
+import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+
+class BudgetBookFacadeTest @Autowired constructor(
+    private val budgetBookFacade: BudgetBookFacade,
+    private val memberRepository: MemberRepository,
+    private val categoryService: CategoryService,
+) : IntegrationTest() {
+
+    private lateinit var owner: Member
+    private lateinit var otherMember: Member
+
+    @BeforeEach
+    fun setUp() {
+        owner = memberRepository.save(
+            Member(email = "owner@test.com", nickname = "소유자", provider = OAuthProvider.GOOGLE, providerId = "owner-1", role = Role.USER)
+        )
+        otherMember = memberRepository.save(
+            Member(email = "other@test.com", nickname = "다른유저", provider = OAuthProvider.GOOGLE, providerId = "other-1", role = Role.USER)
+        )
+    }
+
+    @Test
+    @DisplayName("가계부 생성 시 소유자 멤버와 기본 카테고리가 함께 생성된다")
+    fun create() {
+        // when
+        val response = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("우리집 가계부", "가족용"))
+
+        // then
+        assertThat(response.id).isNotNull()
+        assertThat(response.name).isEqualTo("우리집 가계부")
+        assertThat(response.description).isEqualTo("가족용")
+        assertThat(response.ownerId).isEqualTo(owner.id)
+        assertThat(response.inviteCode).hasSize(12)
+
+        val categories = categoryService.getAllByBudgetBookId(response.id)
+        assertThat(categories).hasSize(15)
+    }
+
+    @Test
+    @DisplayName("내 가계부 목록을 조회할 수 있다")
+    fun getMyBudgetBooks() {
+        // given
+        budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("가계부1"))
+        budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("가계부2"))
+
+        // when
+        val books = budgetBookFacade.getMyBudgetBooks(owner.id!!)
+
+        // then
+        assertThat(books).hasSize(2)
+    }
+
+    @Test
+    @DisplayName("가계부를 상세 조회할 수 있다")
+    fun getById() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+
+        // when
+        val found = budgetBookFacade.getById(created.id, owner.id!!)
+
+        // then
+        assertThat(found.name).isEqualTo("테스트")
+    }
+
+    @Test
+    @DisplayName("멤버가 아닌 사용자가 조회 시 예외가 발생한다")
+    fun getByIdAccessDenied() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+
+        // when & then
+        assertThatThrownBy { budgetBookFacade.getById(created.id, otherMember.id!!) }
+            .isInstanceOf(CoreException::class.java)
+            .extracting("errorType")
+            .isEqualTo(ErrorType.BUDGET_BOOK_ACCESS_DENIED)
+    }
+
+    @Test
+    @DisplayName("소유자가 가계부를 수정할 수 있다")
+    fun update() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("원래 이름"))
+
+        // when
+        val updated = budgetBookFacade.update(created.id, owner.id!!, BudgetBookUpdateRequest("수정된 이름", "설명"))
+
+        // then
+        assertThat(updated.name).isEqualTo("수정된 이름")
+        assertThat(updated.description).isEqualTo("설명")
+    }
+
+    @Test
+    @DisplayName("초대 코드로 다른 사용자가 가계부에 참여할 수 있다")
+    fun joinByInviteCode() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+
+        // when
+        val joined = budgetBookFacade.joinByInviteCode(
+            otherMember.id!!,
+            JoinByInviteCodeRequest(created.inviteCode, "멤버닉네임")
+        )
+
+        // then
+        assertThat(joined.id).isEqualTo(created.id)
+
+        val members = budgetBookFacade.getMembers(created.id, owner.id!!)
+        assertThat(members).hasSize(2)
+    }
+
+    @Test
+    @DisplayName("멤버 목록을 조회할 수 있다")
+    fun getMembers() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+
+        // when
+        val members = budgetBookFacade.getMembers(created.id, owner.id!!)
+
+        // then
+        assertThat(members).hasSize(1)
+        assertThat(members[0].role).isEqualTo("OWNER")
+    }
+
+    @Test
+    @DisplayName("소유자가 멤버를 제거할 수 있다")
+    fun removeMember() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+        budgetBookFacade.joinByInviteCode(otherMember.id!!, JoinByInviteCodeRequest(created.inviteCode, "멤버"))
+
+        // when
+        budgetBookFacade.removeMember(created.id, otherMember.id!!, owner.id!!)
+
+        // then
+        val members = budgetBookFacade.getMembers(created.id, owner.id!!)
+        assertThat(members).hasSize(1)
+    }
+
+    @Test
+    @DisplayName("일반 멤버가 가계부를 탈퇴할 수 있다")
+    fun leave() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+        budgetBookFacade.joinByInviteCode(otherMember.id!!, JoinByInviteCodeRequest(created.inviteCode, "멤버"))
+
+        // when
+        budgetBookFacade.leave(created.id, otherMember.id!!)
+
+        // then
+        val members = budgetBookFacade.getMembers(created.id, owner.id!!)
+        assertThat(members).hasSize(1)
+    }
+}

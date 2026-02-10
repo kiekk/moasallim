@@ -1,0 +1,22 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Gradle
+api/.gradle/
+api/build/
+api/out/
+
+# Node
+view/node_modules/
+view/dist/
+
+# Env
+.env
+.env.local
+*.local
+
+# OS
+.DS_Store
+Thumbs.db

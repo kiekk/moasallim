@@ -1,0 +1,92 @@
+package com.moasallim.api.application.budgetbook
+
+import com.moasallim.api.application.budgetbook.request.BudgetBookCreateRequest
+import com.moasallim.api.application.budgetbook.request.BudgetBookUpdateRequest
+import com.moasallim.api.application.budgetbook.request.JoinByInviteCodeRequest
+import com.moasallim.api.application.budgetbook.response.BudgetBookMemberResponse
+import com.moasallim.api.application.budgetbook.response.BudgetBookResponse
+import com.moasallim.api.application.budgetbook.response.InviteCodeResponse
+import com.moasallim.api.domain.budget.MonthlyBudgetService
+import com.moasallim.api.domain.budgetbook.BudgetBookService
+import com.moasallim.api.domain.category.CategoryService
+import com.moasallim.api.domain.member.MemberService
+import com.moasallim.api.domain.transaction.TransactionService
+import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
+
+@Component
+@Transactional(readOnly = true)
+class BudgetBookFacade(
+    private val budgetBookService: BudgetBookService,
+    private val memberService: MemberService,
+    private val categoryService: CategoryService,
+    private val transactionService: TransactionService,
+    private val monthlyBudgetService: MonthlyBudgetService,
+) {
+
+    @Transactional
+    fun create(memberId: Long, request: BudgetBookCreateRequest): BudgetBookResponse {
+        val member = memberService.getById(memberId)
+        val budgetBook = budgetBookService.create(request.name, request.description, memberId)
+        val bookId = budgetBook.id!!
+        budgetBookService.addOwner(bookId, memberId, member.nickname)
+        categoryService.createDefaultCategories(bookId)
+        return BudgetBookResponse.from(budgetBook)
+    }
+
+    fun getMyBudgetBooks(memberId: Long): List<BudgetBookResponse> {
+        return budgetBookService.getMyBudgetBooks(memberId).map { BudgetBookResponse.from(it) }
+    }
+
+    fun getById(bookId: Long, memberId: Long): BudgetBookResponse {
+        budgetBookService.validateMembership(bookId, memberId)
+        val budgetBook = budgetBookService.getById(bookId)
+        return BudgetBookResponse.from(budgetBook)
+    }
+
+    @Transactional
+    fun update(bookId: Long, memberId: Long, request: BudgetBookUpdateRequest): BudgetBookResponse {
+        val budgetBook = budgetBookService.update(bookId, request.name, request.description, memberId)
+        return BudgetBookResponse.from(budgetBook)
+    }
+
+    @Transactional
+    fun delete(bookId: Long, memberId: Long) {
+        transactionService.deleteAllByBudgetBookId(bookId)
+        categoryService.deleteAllByBudgetBookId(bookId)
+        monthlyBudgetService.deleteAllByBudgetBookId(bookId)
+        budgetBookService.delete(bookId, memberId)
+    }
+
+    @Transactional
+    fun generateInviteCode(bookId: Long, memberId: Long): InviteCodeResponse {
+        val code = budgetBookService.regenerateInviteCode(bookId, memberId)
+        return InviteCodeResponse(inviteCode = code)
+    }
+
+    @Transactional
+    fun joinByInviteCode(memberId: Long, request: JoinByInviteCodeRequest): BudgetBookResponse {
+        val budgetBook = budgetBookService.getByInviteCode(request.inviteCode)
+        budgetBookService.addMember(budgetBook.id!!, memberId, request.nickname)
+        return BudgetBookResponse.from(budgetBook)
+    }
+
+    fun getMembers(bookId: Long, memberId: Long): List<BudgetBookMemberResponse> {
+        budgetBookService.validateMembership(bookId, memberId)
+        val bookMembers = budgetBookService.getMembers(bookId)
+        return bookMembers.map { bm ->
+            val member = memberService.getById(bm.memberId)
+            BudgetBookMemberResponse.from(bm, member.nickname)
+        }
+    }
+
+    @Transactional
+    fun removeMember(bookId: Long, targetMemberId: Long, requesterId: Long) {
+        budgetBookService.removeMember(bookId, targetMemberId, requesterId)
+    }
+
+    @Transactional
+    fun leave(bookId: Long, memberId: Long) {
+        budgetBookService.leave(bookId, memberId)
+    }
+}
