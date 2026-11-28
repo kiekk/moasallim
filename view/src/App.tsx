@@ -14,6 +14,7 @@ import MembersPage from '@/pages/MembersPage';
 import RecurringPage from '@/pages/RecurringPage';
 import GoalsPage from '@/pages/GoalsPage';
 import AnnualDashboardPage from '@/pages/AnnualDashboardPage';
+import AssetsPage from '@/pages/AssetsPage';
 
 export default function App() {
   return (
@@ -106,6 +107,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <AnnualDashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/assets"
+        element={
+          <ProtectedRoute>
+            <AssetsPage />
           </ProtectedRoute>
         }
       />

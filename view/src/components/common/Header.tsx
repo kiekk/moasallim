@@ -5,6 +5,7 @@ import { useBudgetBookContext } from '@/contexts/BudgetBookContext';
 
 const NAV_ITEMS = [
   { path: '/', label: '대시보드' },
+  { path: '/assets', label: '자산' },
   { path: '/maintenance', label: '관리비' },
   { path: '/food-waste', label: '음식물 쓰레기' },
   { path: '/categories', label: '카테고리' },
