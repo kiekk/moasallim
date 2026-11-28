@@ -17,11 +17,11 @@ class CategoryService(
     }
 
     fun getAllByBudgetBookId(budgetBookId: Long): List<Category> {
-        return categoryRepository.findAllByBudgetBookId(budgetBookId)
+        return categoryRepository.findAllByBudgetBookId(budgetBookId).sortedWith(DISPLAY_ORDER)
     }
 
     fun getAllByBudgetBookIdAndType(budgetBookId: Long, type: CategoryType): List<Category> {
-        return categoryRepository.findAllByBudgetBookIdAndType(budgetBookId, type)
+        return categoryRepository.findAllByBudgetBookIdAndType(budgetBookId, type).sortedWith(DISPLAY_ORDER)
     }
 
     @Transactional
@@ -65,5 +65,9 @@ class CategoryService(
             )
         }
         categoryRepository.saveAll(categories)
+    }
+
+    companion object {
+        private val DISPLAY_ORDER = compareBy<Category>({ it.sortOrder }, { it.id })
     }
 }

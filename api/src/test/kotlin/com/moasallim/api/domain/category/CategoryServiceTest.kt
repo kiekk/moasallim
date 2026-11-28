@@ -115,4 +115,19 @@ class CategoryServiceTest @Autowired constructor(
         assertThat(updated.name).isEqualTo("외식비")
         assertThat(updated.icon).isEqualTo("fork-knife")
     }
+
+    @Test
+    @DisplayName("카테고리 목록은 정렬 순서대로 나온다")
+    fun listInSortOrder() {
+        // given
+        categoryService.create(bookId, "셋째", CategoryType.EXPENSE, null, null, 2)
+        categoryService.create(bookId, "첫째", CategoryType.EXPENSE, null, null, 0)
+        categoryService.create(bookId, "둘째", CategoryType.EXPENSE, null, null, 1)
+
+        // when
+        val names = categoryService.getAllByBudgetBookIdAndType(bookId, CategoryType.EXPENSE).map { it.name }
+
+        // then
+        assertThat(names).containsExactly("첫째", "둘째", "셋째")
+    }
 }
