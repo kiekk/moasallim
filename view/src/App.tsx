@@ -3,7 +3,17 @@ import LoginPage from '@/pages/LoginPage';
 import OAuthCallbackPage from '@/pages/OAuthCallbackPage';
 import BudgetBookSelectPage from '@/pages/BudgetBookSelectPage';
 import DashboardPage from '@/pages/DashboardPage';
+import MaintenanceFeePage from '@/pages/MaintenanceFeePage';
+import FoodWastePage from '@/pages/FoodWastePage';
+import SettingsPage from '@/pages/SettingsPage';
+import CategoryPage from '@/pages/CategoryPage';
+import BudgetPage from '@/pages/BudgetPage';
 import ProtectedRoute from '@/components/common/ProtectedRoute';
+import InviteJoinPage from '@/pages/InviteJoinPage';
+import MembersPage from '@/pages/MembersPage';
+import RecurringPage from '@/pages/RecurringPage';
+import GoalsPage from '@/pages/GoalsPage';
+import AnnualDashboardPage from '@/pages/AnnualDashboardPage';
 
 export default function App() {
   return (
@@ -23,6 +33,79 @@ export default function App() {
         element={
           <ProtectedRoute>
             <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/maintenance"
+        element={
+          <ProtectedRoute>
+            <MaintenanceFeePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/food-waste"
+        element={
+          <ProtectedRoute>
+            <FoodWastePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <SettingsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/categories"
+        element={
+          <ProtectedRoute>
+            <CategoryPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/budgets"
+        element={
+          <ProtectedRoute>
+            <BudgetPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/invite/:inviteCode" element={<InviteJoinPage />} />
+      <Route
+        path="/members"
+        element={
+          <ProtectedRoute>
+            <MembersPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/recurring"
+        element={
+          <ProtectedRoute>
+            <RecurringPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/goals"
+        element={
+          <ProtectedRoute>
+            <GoalsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/annual"
+        element={
+          <ProtectedRoute>
+            <AnnualDashboardPage />
           </ProtectedRoute>
         }
       />

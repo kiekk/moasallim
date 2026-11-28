@@ -62,6 +62,7 @@ export default function TransactionList({ pageData, onDelete, onEdit, page, onPa
                 <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">사용자</th>
                 <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">내용</th>
                 <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">카테고리</th>
+                <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">결제수단</th>
                 <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">금액</th>
                 <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">날짜</th>
                 <th className="px-6 py-4"></th>
@@ -83,6 +84,24 @@ export default function TransactionList({ pageData, onDelete, onEdit, page, onPa
                       <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-lg uppercase">
                         {t.categoryName}
                       </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      {t.paymentType ? (
+                        <div className="flex flex-col gap-1">
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md w-fit ${
+                            t.paymentType === 'CARD' ? 'bg-blue-50 text-blue-500' :
+                            t.paymentType === 'CASH' ? 'bg-emerald-50 text-emerald-500' :
+                            'bg-purple-50 text-purple-500'
+                          }`}>
+                            {t.paymentType === 'CARD' ? '카드' : t.paymentType === 'CASH' ? '현금' : '계좌'}
+                          </span>
+                          {t.paymentDetail && (
+                            <span className="text-[10px] text-slate-400 font-medium">{t.paymentDetail}</span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-[10px] text-slate-300">-</span>
+                      )}
                     </td>
                     <td className="px-6 py-4 font-black tabular-nums">
                       <span className={t.type === 'INCOME' ? 'text-emerald-500' : 'text-red-500'}>
@@ -116,7 +135,7 @@ export default function TransactionList({ pageData, onDelete, onEdit, page, onPa
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center text-slate-400 font-bold italic">
+                  <td colSpan={7} className="px-6 py-20 text-center text-slate-400 font-bold italic">
                     내역이 없습니다.
                   </td>
                 </tr>

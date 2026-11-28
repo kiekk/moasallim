@@ -1,22 +1,25 @@
 import { useState, useCallback } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useBudgetBookContext } from '@/contexts/BudgetBookContext';
+import { useAuthContext } from '@/contexts/AuthContext';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useTopExpenses, useDailyTrend, useMonthlyTrend, useAnnualTrend, useCategoryBreakdown } from '@/hooks/useStats';
 import { useTransactions, useCreateTransaction, useUpdateTransaction, useDeleteTransaction } from '@/hooks/useTransactions';
 import { useSetMonthlyBudget } from '@/hooks/useBudget';
 import Header from '@/components/common/Header';
 import Dashboard from '@/components/dashboard/Dashboard';
+import QuickInput from '@/components/dashboard/QuickInput';
 import PeriodSelector, { type ViewMode } from '@/components/dashboard/PeriodSelector';
 import TransactionList from '@/components/transaction/TransactionList';
 import TransactionForm from '@/components/transaction/TransactionForm';
 import BudgetProgress from '@/components/budget/BudgetProgress';
 import BudgetModal from '@/components/budget/BudgetModal';
 import AIAdvisor from '@/components/ai/AIAdvisor';
-import type { TransactionResponse, TransactionType } from '@/types/transaction';
+import type { TransactionResponse, TransactionType, PaymentType } from '@/types/transaction';
 
 export default function DashboardPage() {
   const { currentBookId } = useBudgetBookContext();
+  const { user } = useAuthContext();
 
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
@@ -64,6 +67,9 @@ export default function DashboardPage() {
     amount: number;
     description: string;
     transactionDate: string;
+    paymentType?: PaymentType;
+    paymentDetail?: string;
+    accountNumber?: string;
   }) => {
     const req = {
       categoryId: data.categoryId,
@@ -72,6 +78,9 @@ export default function DashboardPage() {
       amount: data.amount,
       description: data.description,
       transactionDate: data.transactionDate,
+      paymentType: data.paymentType,
+      paymentDetail: data.paymentDetail,
+      accountNumber: data.accountNumber,
     };
     if (data.id) {
       updateTx.mutate({ txId: data.id, req }, { onSuccess: () => { setIsFormOpen(false); setEditingTransaction(null); } });
@@ -127,6 +136,10 @@ export default function DashboardPage() {
             </button>
           </div>
         </div>
+
+        {bookId && user && (
+          <QuickInput bookId={bookId} memberId={user.id} />
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">

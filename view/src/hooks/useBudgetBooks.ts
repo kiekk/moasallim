@@ -3,8 +3,12 @@ import {
   getBudgetBooks,
   createBudgetBook,
   generateInviteCode,
+  joinByInviteCode,
+  getMembers,
+  removeMember,
+  leaveBook,
 } from '@/api/budgetBooks';
-import type { BudgetBookCreateRequest } from '@/types/budgetBook';
+import type { BudgetBookCreateRequest, JoinByInviteCodeRequest } from '@/types/budgetBook';
 
 export function useBudgetBooks() {
   return useQuery({
@@ -21,8 +25,46 @@ export function useCreateBudgetBook() {
   });
 }
 
-export function useGenerateInviteCode(bookId: number) {
+export function useGenerateInviteCode(bookId: number | null) {
   return useMutation({
-    mutationFn: () => generateInviteCode(bookId),
+    mutationFn: () => generateInviteCode(bookId!),
+  });
+}
+
+export function useMembers(bookId: number | null) {
+  return useQuery({
+    queryKey: ['members', bookId],
+    queryFn: () => getMembers(bookId!),
+    enabled: !!bookId,
+  });
+}
+
+export function useJoinByInviteCode() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (req: JoinByInviteCodeRequest) => joinByInviteCode(req),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['budgetBooks'] });
+    },
+  });
+}
+
+export function useRemoveMember(bookId: number | null) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (memberId: number) => removeMember(bookId!, memberId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['members', bookId] });
+    },
+  });
+}
+
+export function useLeaveBook() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (bookId: number) => leaveBook(bookId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['budgetBooks'] });
+    },
   });
 }

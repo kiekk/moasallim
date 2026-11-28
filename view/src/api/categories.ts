@@ -3,20 +3,20 @@ import type { CategoryResponse, CategoryCreateRequest, CategoryUpdateRequest } f
 
 export function getCategories(bookId: number, type?: 'INCOME' | 'EXPENSE') {
   return client
-    .get<{ data: CategoryResponse[] }>(`/budget-books/${bookId}/categories`, {
+    .get<CategoryResponse[]>(`/budget-books/${bookId}/categories`, {
       params: type ? { type } : undefined,
     })
-    .then((r) => r.data.data);
+    .then((r) => r.data);
 }
 
 export function createCategory(bookId: number, req: CategoryCreateRequest) {
-  return client.post<{ data: CategoryResponse }>(`/budget-books/${bookId}/categories`, req).then((r) => r.data.data);
+  return client.post<CategoryResponse>(`/budget-books/${bookId}/categories`, req).then((r) => r.data);
 }
 
 export function updateCategory(bookId: number, id: number, req: CategoryUpdateRequest) {
-  return client.patch<{ data: CategoryResponse }>(`/budget-books/${bookId}/categories/${id}`, req).then((r) => r.data.data);
+  return client.patch<CategoryResponse>(`/budget-books/${bookId}/categories/${id}`, req).then((r) => r.data);
 }
 
 export function deleteCategory(bookId: number, id: number) {
-  return client.delete<{ data: CategoryResponse }>(`/budget-books/${bookId}/categories/${id}`).then((r) => r.data.data);
+  return client.delete(`/budget-books/${bookId}/categories/${id}`);
 }

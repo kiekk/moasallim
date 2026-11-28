@@ -1,4 +1,5 @@
 export type TransactionType = 'INCOME' | 'EXPENSE';
+export type PaymentType = 'CARD' | 'CASH' | 'ACCOUNT';
 
 export interface TransactionResponse {
   id: number;
@@ -11,6 +12,9 @@ export interface TransactionResponse {
   amount: number;
   description: string | null;
   transactionDate: string;
+  paymentType: string | null;
+  paymentDetail: string | null;
+  accountNumber: string | null;
 }
 
 export interface TransactionPageResponse {
@@ -28,6 +32,9 @@ export interface TransactionCreateRequest {
   amount: number;
   description?: string;
   transactionDate: string;
+  paymentType?: PaymentType;
+  paymentDetail?: string;
+  accountNumber?: string;
 }
 
 export interface TransactionUpdateRequest {
@@ -37,6 +44,9 @@ export interface TransactionUpdateRequest {
   amount: number;
   description?: string;
   transactionDate: string;
+  paymentType?: PaymentType;
+  paymentDetail?: string;
+  accountNumber?: string;
 }
 
 export interface TransactionListParams {

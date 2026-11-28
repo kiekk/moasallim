@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getBudgetBooks, createBudgetBook, joinByInviteCode } from '@/api/budgetBooks';
+import { getBudgetBooks, createBudgetBook, joinByInviteCode, deleteBudgetBook } from '@/api/budgetBooks';
 import { useBudgetBookContext } from '@/contexts/BudgetBookContext';
 import { useAuthContext } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
@@ -41,12 +41,28 @@ export default function BudgetBookSelectPage() {
     },
   });
 
+  const deleteBookMutation = useMutation({
+    mutationFn: (bookId: number) => deleteBudgetBook(bookId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['budgetBooks'] });
+    },
+  });
+
   const selectBook = (bookId: number) => {
     setCurrentBookId(bookId);
     navigate('/', { replace: true });
   };
 
+  const handleDeleteBook = (bookId: number, name: string) => {
+    if (window.confirm(`"${name}" 가계부를 삭제하시겠습니까? 모든 데이터가 삭제됩니다.`)) {
+      deleteBookMutation.mutate(bookId);
+    }
+  };
+
   if (isLoading) return <LoadingSpinner />;
+
+  const myBooks = books?.filter((b) => b.ownerId === user?.id) ?? [];
+  const joinedBooks = books?.filter((b) => b.ownerId !== user?.id) ?? [];
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -64,18 +80,63 @@ export default function BudgetBookSelectPage() {
         <h2 className="text-2xl font-bold text-slate-800 mb-2">가계부 선택</h2>
         <p className="text-sm text-slate-400 mb-8">관리할 가계부를 선택하거나 새로 만드세요</p>
 
-        <div className="grid gap-4 mb-8">
-          {books?.map((book) => (
-            <button
-              key={book.id}
-              onClick={() => selectBook(book.id)}
-              className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all text-left"
-            >
-              <h3 className="font-bold text-slate-800 text-lg">{book.name}</h3>
-              {book.description && <p className="text-sm text-slate-400 mt-1">{book.description}</p>}
-            </button>
-          ))}
-        </div>
+        {/* 내가 만든 가계부 */}
+        {myBooks.length > 0 && (
+          <div className="mb-8">
+            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">내가 만든 가계부</h3>
+            <div className="grid gap-3">
+              {myBooks.map((book) => (
+                <div key={book.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all flex items-center">
+                  <button
+                    onClick={() => selectBook(book.id)}
+                    className="flex-1 p-5 text-left"
+                  >
+                    <div className="flex items-center gap-2">
+                      <h4 className="font-bold text-slate-800 text-lg">{book.name}</h4>
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 bg-amber-50 text-amber-600 rounded">방장</span>
+                    </div>
+                    {book.description && <p className="text-sm text-slate-400 mt-1">{book.description}</p>}
+                  </button>
+                  <button
+                    onClick={() => handleDeleteBook(book.id, book.name)}
+                    className="p-3 mr-3 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors"
+                    title="삭제"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 참여 중인 가계부 */}
+        {joinedBooks.length > 0 && (
+          <div className="mb-8">
+            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">참여 중인 가계부</h3>
+            <div className="grid gap-3">
+              {joinedBooks.map((book) => (
+                <button
+                  key={book.id}
+                  onClick={() => selectBook(book.id)}
+                  className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all text-left"
+                >
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-bold text-slate-800 text-lg">{book.name}</h4>
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded">참여</span>
+                  </div>
+                  {book.description && <p className="text-sm text-slate-400 mt-1">{book.description}</p>}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {(!books || books.length === 0) && (
+          <div className="text-center py-12 text-slate-400 text-sm mb-8">
+            가계부가 없습니다. 새로 만들거나 초대 코드로 참여하세요.
+          </div>
+        )}
 
         <div className="flex gap-3">
           <button
