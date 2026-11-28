@@ -59,15 +59,30 @@ export default function AssetsPage() {
     setYear(d.getFullYear());
     setMonth(d.getMonth() + 1);
     setBalanceEditId(null);
+    setBalance.reset();
+  };
+
+  const cancelBalanceEdit = () => {
+    setBalanceEditId(null);
+    setBalance.reset();
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    create.reset();
+    update.reset();
+    remove.reset();
   };
 
   const startBalanceEdit = (a: AssetSummaryAccount) => {
+    setBalance.reset();
     setBalanceEditId(a.id);
     setBalanceInput(a.balanceYear === year && a.balanceMonth === month ? String(a.balance) : '');
   };
 
   const saveBalance = (assetId: number) => {
     if (balanceInput.trim() === '' || Number.isNaN(Number(balanceInput))) return;
+    setBalance.reset();
     setBalance.mutate(
       { assetId, year, month, amount: Math.round(Number(balanceInput)) },
       { onSuccess: () => setBalanceEditId(null) },
@@ -75,12 +90,14 @@ export default function AssetsPage() {
   };
 
   const openCreate = () => {
+    closeModal();
     setEditingId(null);
     setForm({ name: '', type: 'DEPOSIT', ownerMemberId: null });
     setIsModalOpen(true);
   };
 
   const openEdit = (a: AssetSummaryAccount) => {
+    closeModal();
     setEditingId(a.id);
     setForm({ name: a.name, type: a.type, ownerMemberId: a.ownerMemberId });
     setIsModalOpen(true);
@@ -89,17 +106,21 @@ export default function AssetsPage() {
   const handleSubmit = () => {
     if (!form.name.trim()) return;
     const req = { ...form, name: form.name.trim() };
+    create.reset();
+    update.reset();
+    remove.reset();
     if (editingId != null) {
-      update.mutate({ assetId: editingId, req }, { onSuccess: () => setIsModalOpen(false) });
+      update.mutate({ assetId: editingId, req }, { onSuccess: closeModal });
     } else {
-      create.mutate(req, { onSuccess: () => setIsModalOpen(false) });
+      create.mutate(req, { onSuccess: closeModal });
     }
   };
 
   const handleDelete = () => {
     if (editingId == null) return;
     if (window.confirm('계좌를 삭제하시겠습니까? 입력한 잔액 기록도 함께 삭제됩니다.')) {
-      remove.mutate(editingId, { onSuccess: () => setIsModalOpen(false) });
+      remove.reset();
+      remove.mutate(editingId, { onSuccess: closeModal });
     }
   };
 
@@ -211,7 +232,8 @@ export default function AssetsPage() {
                       const stale = staleLabel(a, year, month);
                       const editingBalance = balanceEditId === a.id;
                       return (
-                        <div key={a.id} className="flex items-center justify-between gap-3 p-4">
+                        <div key={a.id} className="p-4">
+                        <div className="flex items-center justify-between gap-3">
                           <div className="min-w-0">
                             <p className="font-semibold truncate">{a.name}</p>
                             <p className="text-xs text-slate-400">{a.ownerNickname ?? '공동'}</p>
@@ -225,7 +247,7 @@ export default function AssetsPage() {
                                 onChange={(e) => setBalanceInput(e.target.value)}
                                 onKeyDown={(e) => {
                                   if (e.key === 'Enter') saveBalance(a.id);
-                                  if (e.key === 'Escape') setBalanceEditId(null);
+                                  if (e.key === 'Escape') cancelBalanceEdit();
                                 }}
                                 className="w-32 px-3 py-1.5 border border-slate-200 rounded-xl text-sm bg-white text-right"
                                 placeholder="0"
@@ -238,7 +260,7 @@ export default function AssetsPage() {
                                 저장
                               </button>
                               <button
-                                onClick={() => setBalanceEditId(null)}
+                                onClick={cancelBalanceEdit}
                                 className="text-xs text-slate-500 hover:text-slate-700 font-medium"
                               >
                                 취소
@@ -264,6 +286,12 @@ export default function AssetsPage() {
                               </button>
                             </div>
                           )}
+                        </div>
+                        {editingBalance && setBalance.isError && (
+                          <p className="text-sm text-red-500 text-right mt-2">
+                            잔액을 저장하지 못했습니다. 금액을 확인해 주세요. (음수는 입력할 수 없습니다)
+                          </p>
+                        )}
                         </div>
                       );
                     })}
@@ -322,6 +350,12 @@ export default function AssetsPage() {
               </label>
             </div>
 
+            {(create.isError || update.isError || remove.isError) && (
+              <p className="text-sm text-red-500 mt-4">
+                {remove.isError ? '계좌를 삭제하지 못했습니다.' : '계좌를 저장하지 못했습니다.'} 잠시 후 다시 시도해 주세요.
+              </p>
+            )}
+
             <div className="flex gap-2 mt-6">
               <button
                 onClick={handleSubmit}
@@ -340,7 +374,7 @@ export default function AssetsPage() {
                 </button>
               )}
               <button
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeModal}
                 className="flex-1 bg-slate-100 text-slate-700 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-200"
               >
                 취소
