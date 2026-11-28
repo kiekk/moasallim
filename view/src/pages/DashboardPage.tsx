@@ -152,7 +152,7 @@ export default function DashboardPage() {
             ) : (
               <span className="flex items-baseline gap-2">
                 <span className="text-lg font-bold text-slate-900">{formatCurrency(assetSummary.netWorth)}</span>
-                {assetSummary.change !== 0 && (
+                {assetSummary.change != null && assetSummary.change !== 0 && (
                   <span className={`text-sm font-bold ${assetSummary.change > 0 ? 'text-emerald-600' : 'text-red-500'}`}>
                     {assetSummary.change > 0 ? '▲' : '▼'} {formatCurrency(Math.abs(assetSummary.change))}
                   </span>

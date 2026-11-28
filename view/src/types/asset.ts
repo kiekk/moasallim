@@ -49,8 +49,8 @@ export interface AssetSummaryResponse {
   netWorth: number;
   totalAssets: number;
   totalLiabilities: number;
-  previousNetWorth: number;
-  change: number;
+  previousNetWorth: number | null;
+  change: number | null;
   accounts: AssetSummaryAccount[];
 }
 

@@ -37,7 +37,7 @@ export default function AssetsPage() {
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
 
-  const { data: summary, isLoading } = useAssetSummary(bookId, year, month);
+  const { data: summary, isLoading, isError } = useAssetSummary(bookId, year, month);
   const { data: trend = [] } = useAssetTrend(bookId, year, month);
   const { data: members = [] } = useMembers(bookId);
 
@@ -78,7 +78,7 @@ export default function AssetsPage() {
   const startBalanceEdit = (a: AssetSummaryAccount) => {
     setBalance.reset();
     setBalanceEditId(a.id);
-    setBalanceInput(a.balanceYear === year && a.balanceMonth === month ? String(a.balance) : '');
+    setBalanceInput(a.balanceYear != null ? String(a.balance) : '');
   };
 
   const saveBalance = (assetId: number) => {
@@ -119,7 +119,7 @@ export default function AssetsPage() {
 
   const handleDelete = () => {
     if (editingId == null) return;
-    if (window.confirm('계좌를 삭제하시겠습니까? 입력한 잔액 기록도 함께 삭제됩니다.')) {
+    if (window.confirm('이 계좌를 삭제할까요? 목록과 순자산 계산에서 빠집니다.')) {
       remove.reset();
       remove.mutate(editingId, { onSuccess: closeModal });
     }
@@ -127,7 +127,7 @@ export default function AssetsPage() {
 
   const accounts = summary?.accounts ?? [];
   const trendData = trend.map((t) => ({ label: `${t.month}월`, netWorth: t.netWorth }));
-  const change = summary?.change ?? 0;
+  const change = summary?.change ?? null;
   const saving = create.isPending || update.isPending;
 
   return (
@@ -162,7 +162,9 @@ export default function AssetsPage() {
           </button>
         </div>
 
-        {isLoading || !summary ? (
+        {isError ? (
+          <div className="text-center text-red-500 py-16">자산 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>
+        ) : isLoading || !summary ? (
           <div className="text-center text-slate-400 py-16">로딩 중...</div>
         ) : accounts.length === 0 ? (
           <div className="text-center py-16">
@@ -180,7 +182,7 @@ export default function AssetsPage() {
               <p className="text-xs font-medium text-slate-500 mb-1">순자산</p>
               <div className="flex items-baseline gap-3">
                 <span className="text-3xl font-bold">{formatCurrency(summary.netWorth)}</span>
-                {change !== 0 && (
+                {change != null && change !== 0 && (
                   <span className={`text-sm font-bold ${change > 0 ? 'text-emerald-600' : 'text-red-500'}`}>
                     {change > 0 ? '▲' : '▼'} {formatCurrency(Math.abs(change))}
                   </span>
