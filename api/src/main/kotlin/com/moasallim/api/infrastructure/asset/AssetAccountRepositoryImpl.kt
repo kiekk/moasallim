@@ -21,6 +21,10 @@ class AssetAccountRepositoryImpl(
         return assetAccountJpaRepository.findAllByBudgetBookIdAndIsActiveTrue(budgetBookId)
     }
 
+    override fun findAllByBudgetBookId(budgetBookId: Long): List<AssetAccount> {
+        return assetAccountJpaRepository.findAllByBudgetBookId(budgetBookId)
+    }
+
     override fun findAllByOwnerMemberId(ownerMemberId: Long): List<AssetAccount> {
         return assetAccountJpaRepository.findAllByOwnerMemberId(ownerMemberId)
     }

@@ -6,6 +6,7 @@ import com.moasallim.api.application.budgetbook.request.JoinByInviteCodeRequest
 import com.moasallim.api.application.budgetbook.response.BudgetBookMemberResponse
 import com.moasallim.api.application.budgetbook.response.BudgetBookResponse
 import com.moasallim.api.application.budgetbook.response.InviteCodeResponse
+import com.moasallim.api.domain.asset.AssetService
 import com.moasallim.api.domain.budget.MonthlyBudgetService
 import com.moasallim.api.domain.budgetbook.BudgetBookService
 import com.moasallim.api.domain.category.CategoryService
@@ -22,6 +23,7 @@ class BudgetBookFacade(
     private val categoryService: CategoryService,
     private val transactionService: TransactionService,
     private val monthlyBudgetService: MonthlyBudgetService,
+    private val assetService: AssetService,
 ) {
 
     @Transactional
@@ -55,6 +57,7 @@ class BudgetBookFacade(
         transactionService.deleteAllByBudgetBookId(bookId)
         categoryService.deleteAllByBudgetBookId(bookId)
         monthlyBudgetService.deleteAllByBudgetBookId(bookId)
+        assetService.deleteAllByBudgetBookId(bookId)
         budgetBookService.delete(bookId, memberId)
     }
 
@@ -82,11 +85,18 @@ class BudgetBookFacade(
 
     @Transactional
     fun removeMember(bookId: Long, targetMemberId: Long, requesterId: Long) {
+        clearAssetOwner(bookId, targetMemberId)
         budgetBookService.removeMember(bookId, targetMemberId, requesterId)
     }
 
     @Transactional
     fun leave(bookId: Long, memberId: Long) {
+        clearAssetOwner(bookId, memberId)
         budgetBookService.leave(bookId, memberId)
+    }
+
+    private fun clearAssetOwner(bookId: Long, memberId: Long) {
+        val bookMember = budgetBookService.getMembers(bookId).firstOrNull { it.memberId == memberId } ?: return
+        assetService.clearOwner(bookMember.id!!)
     }
 }

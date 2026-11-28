@@ -62,6 +62,20 @@ class AssetService(
         }
     }
 
+    @Transactional
+    fun clearOwner(bookMemberId: Long) {
+        assetAccountRepository.findAllByOwnerMemberId(bookMemberId).forEach { it.clearOwner() }
+    }
+
+    @Transactional
+    fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        val accountIds = assetAccountRepository.findAllByBudgetBookId(budgetBookId).map { it.id!! }
+        if (accountIds.isNotEmpty()) {
+            assetBalanceRepository.deleteAllByAssetAccountIdIn(accountIds)
+        }
+        assetAccountRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
+
     fun getNetWorth(budgetBookId: Long, year: Int, month: Int): NetWorth {
         val accounts = getActiveAccounts(budgetBookId)
         return calculateNetWorth(accounts, readBalances(accounts), year, month)

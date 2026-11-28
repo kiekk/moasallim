@@ -3,6 +3,8 @@ package com.moasallim.api.application.budgetbook
 import com.moasallim.api.application.budgetbook.request.BudgetBookCreateRequest
 import com.moasallim.api.application.budgetbook.request.BudgetBookUpdateRequest
 import com.moasallim.api.application.budgetbook.request.JoinByInviteCodeRequest
+import com.moasallim.api.domain.asset.AssetService
+import com.moasallim.api.domain.asset.AssetType
 import com.moasallim.api.domain.category.CategoryService
 import com.moasallim.api.domain.member.Member
 import com.moasallim.api.domain.member.MemberRepository
@@ -22,6 +24,7 @@ class BudgetBookFacadeTest @Autowired constructor(
     private val budgetBookFacade: BudgetBookFacade,
     private val memberRepository: MemberRepository,
     private val categoryService: CategoryService,
+    private val assetService: AssetService,
 ) : IntegrationTest() {
 
     private lateinit var owner: Member
@@ -169,5 +172,56 @@ class BudgetBookFacadeTest @Autowired constructor(
         // then
         val members = budgetBookFacade.getMembers(created.id, owner.id!!)
         assertThat(members).hasSize(1)
+    }
+
+    @Test
+    @DisplayName("자산 계좌와 잔액이 있는 가계부도 삭제된다")
+    fun deleteWithAssets() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+        val account = assetService.createAccount(created.id, "생활비 통장", AssetType.DEPOSIT, null)
+        assetService.setBalance(created.id, account.id!!, 2026, 11, 3_200_000)
+
+        // when
+        budgetBookFacade.delete(created.id, owner.id!!)
+
+        // then
+        assertThat(assetService.getActiveAccounts(created.id)).isEmpty()
+    }
+
+    @Test
+    @DisplayName("계좌 명의자인 멤버를 내보내면 그 계좌는 공동이 된다")
+    fun removeMemberClearsAssetOwner() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+        budgetBookFacade.joinByInviteCode(otherMember.id!!, JoinByInviteCodeRequest(created.inviteCode, "멤버"))
+        val bookMemberId = budgetBookFacade.getMembers(created.id, owner.id!!).first { it.memberId == otherMember.id }.id
+        val account = assetService.createAccount(created.id, "멤버 통장", AssetType.DEPOSIT, bookMemberId)
+
+        // when
+        budgetBookFacade.removeMember(created.id, otherMember.id!!, owner.id!!)
+
+        // then
+        val found = assetService.getAccount(created.id, account.id!!)
+        assertThat(found.ownerMemberId).isNull()
+        assertThat(found.isActive).isTrue()
+    }
+
+    @Test
+    @DisplayName("계좌 명의자인 멤버가 탈퇴하면 그 계좌는 공동이 된다")
+    fun leaveClearsAssetOwner() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+        budgetBookFacade.joinByInviteCode(otherMember.id!!, JoinByInviteCodeRequest(created.inviteCode, "멤버"))
+        val bookMemberId = budgetBookFacade.getMembers(created.id, owner.id!!).first { it.memberId == otherMember.id }.id
+        val account = assetService.createAccount(created.id, "멤버 통장", AssetType.DEPOSIT, bookMemberId)
+
+        // when
+        budgetBookFacade.leave(created.id, otherMember.id!!)
+
+        // then
+        val found = assetService.getAccount(created.id, account.id!!)
+        assertThat(found.ownerMemberId).isNull()
+        assertThat(found.isActive).isTrue()
     }
 }
