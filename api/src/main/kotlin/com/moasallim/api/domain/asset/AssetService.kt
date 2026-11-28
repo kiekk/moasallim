@@ -61,4 +61,47 @@ class AssetService(
             assetBalanceRepository.save(AssetBalance.create(account.id!!, year, month, amount))
         }
     }
+
+    fun getNetWorth(budgetBookId: Long, year: Int, month: Int): NetWorth {
+        val accounts = getActiveAccounts(budgetBookId)
+        return calculateNetWorth(accounts, readBalances(accounts), year, month)
+    }
+
+    fun getNetWorthTrend(budgetBookId: Long, year: Int, month: Int): List<NetWorth> {
+        val accounts = getActiveAccounts(budgetBookId)
+        val balances = readBalances(accounts)
+        val endIndex = year * 12 + (month - 1)
+        return (endIndex - TREND_MONTHS + 1..endIndex).map { index ->
+            calculateNetWorth(accounts, balances, index / 12, index % 12 + 1)
+        }
+    }
+
+    private fun readBalances(accounts: List<AssetAccount>): Map<Long, List<AssetBalance>> {
+        if (accounts.isEmpty()) return emptyMap()
+        return assetBalanceRepository.findAllByAssetAccountIdIn(accounts.map { it.id!! })
+            .groupBy { it.assetAccountId }
+    }
+
+    private fun calculateNetWorth(
+        accounts: List<AssetAccount>,
+        balances: Map<Long, List<AssetBalance>>,
+        year: Int,
+        month: Int,
+    ): NetWorth {
+        val target = year * 12 + month
+        val rows = accounts.map { account ->
+            val latest = balances[account.id]
+                .orEmpty()
+                .filter { it.year * 12 + it.month <= target }
+                .maxByOrNull { it.year * 12 + it.month }
+            AccountBalance(account, latest?.amount ?: 0L, latest?.year, latest?.month)
+        }
+        val liabilities = rows.filter { it.account.type.isLiability }.sumOf { it.amount }
+        val assets = rows.filterNot { it.account.type.isLiability }.sumOf { it.amount }
+        return NetWorth(year, month, assets, liabilities, assets - liabilities, rows)
+    }
+
+    companion object {
+        private const val TREND_MONTHS = 12
+    }
 }
