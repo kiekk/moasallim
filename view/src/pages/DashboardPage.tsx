@@ -1,11 +1,13 @@
 import { useState, useCallback } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useBudgetBookContext } from '@/contexts/BudgetBookContext';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useTopExpenses, useDailyTrend, useMonthlyTrend, useAnnualTrend, useCategoryBreakdown } from '@/hooks/useStats';
 import { useTransactions, useCreateTransaction, useUpdateTransaction, useDeleteTransaction } from '@/hooks/useTransactions';
 import { useSetMonthlyBudget } from '@/hooks/useBudget';
+import { useAssetSummary } from '@/hooks/useAssets';
+import { formatCurrency } from '@/utils/format';
 import Header from '@/components/common/Header';
 import Dashboard from '@/components/dashboard/Dashboard';
 import QuickInput from '@/components/dashboard/QuickInput';
@@ -39,6 +41,8 @@ export default function DashboardPage() {
   const { data: annualTrend } = useAnnualTrend(bookId, year - 4, year);
   const { data: categoryBreakdown } = useCategoryBreakdown(bookId, year, month);
   const { data: transactionPage } = useTransactions(bookId, { year, month, page: txPage, size: 20 });
+
+  const { data: assetSummary } = useAssetSummary(bookId, year, month);
 
   const createTx = useCreateTransaction(bookId);
   const updateTx = useUpdateTransaction(bookId);
@@ -136,6 +140,27 @@ export default function DashboardPage() {
             </button>
           </div>
         </div>
+
+        {assetSummary && (
+          <Link
+            to="/assets"
+            className="mb-6 flex items-center justify-between gap-3 bg-white px-5 py-4 rounded-2xl shadow-sm border border-slate-100 hover:bg-slate-50 transition-colors"
+          >
+            <span className="text-sm font-medium text-slate-500">순자산</span>
+            {assetSummary.accounts.length === 0 ? (
+              <span className="text-sm font-bold text-blue-600">자산 계좌를 추가해 보세요</span>
+            ) : (
+              <span className="flex items-baseline gap-2">
+                <span className="text-lg font-bold text-slate-900">{formatCurrency(assetSummary.netWorth)}</span>
+                {assetSummary.change !== 0 && (
+                  <span className={`text-sm font-bold ${assetSummary.change > 0 ? 'text-emerald-600' : 'text-red-500'}`}>
+                    {assetSummary.change > 0 ? '▲' : '▼'} {formatCurrency(Math.abs(assetSummary.change))}
+                  </span>
+                )}
+              </span>
+            )}
+          </Link>
+        )}
 
         {bookId && user && (
           <QuickInput bookId={bookId} memberId={user.id} />
