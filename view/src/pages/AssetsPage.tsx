@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
+import axios from 'axios';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useBudgetBookContext } from '@/contexts/BudgetBookContext';
 import Header from '@/components/common/Header';
@@ -289,7 +290,9 @@ export default function AssetsPage() {
                         </div>
                         {editingBalance && setBalance.isError && (
                           <p className="text-sm text-red-500 text-right mt-2">
-                            잔액을 저장하지 못했습니다. 금액을 확인해 주세요. (음수는 입력할 수 없습니다)
+                            {axios.isAxiosError(setBalance.error) && setBalance.error.response?.status === 400
+                              ? '잔액을 저장하지 못했습니다. 금액을 확인해 주세요. (음수는 입력할 수 없습니다)'
+                              : '잔액을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'}
                           </p>
                         )}
                         </div>
