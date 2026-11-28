@@ -35,6 +35,16 @@ class Transaction(
 
     @Column(nullable = false)
     var transactionDate: LocalDate,
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    var paymentType: PaymentType? = null,
+
+    @Column(length = 50)
+    var paymentDetail: String? = null,
+
+    @Column(length = 50)
+    var accountNumber: String? = null,
 ) : BaseEntity() {
 
     fun update(
@@ -44,6 +54,9 @@ class Transaction(
         amount: Long,
         description: String?,
         transactionDate: LocalDate,
+        paymentType: PaymentType?,
+        paymentDetail: String?,
+        accountNumber: String?,
     ) {
         this.categoryId = categoryId
         this.memberId = memberId
@@ -51,6 +64,9 @@ class Transaction(
         this.amount = amount
         this.description = description
         this.transactionDate = transactionDate
+        this.paymentType = paymentType
+        this.paymentDetail = paymentDetail
+        this.accountNumber = accountNumber
     }
 
     companion object {
@@ -62,6 +78,9 @@ class Transaction(
             amount: Long,
             description: String?,
             transactionDate: LocalDate,
+            paymentType: PaymentType?,
+            paymentDetail: String?,
+            accountNumber: String?,
         ): Transaction {
             return Transaction(
                 budgetBookId = budgetBookId,
@@ -71,6 +90,9 @@ class Transaction(
                 amount = amount,
                 description = description,
                 transactionDate = transactionDate,
+                paymentType = paymentType,
+                paymentDetail = paymentDetail,
+                accountNumber = accountNumber,
             )
         }
     }

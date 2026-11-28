@@ -40,4 +40,28 @@ enum class ErrorType(val status: HttpStatus, val code: String, val message: Stri
 
     /** 내역 관련 에러 */
     TRANSACTION_NOT_FOUND(HttpStatus.NOT_FOUND, "TRANSACTION_NOT_FOUND", "내역을 찾을 수 없습니다."),
+    RECURRING_TRANSACTION_NOT_FOUND(HttpStatus.NOT_FOUND, "RECURRING_TRANSACTION_NOT_FOUND", "정기 지출 내역을 찾을 수 없습니다."),
+
+    /** 관리비 관련 에러 */
+    MAINTENANCE_FEE_NOT_FOUND(HttpStatus.NOT_FOUND, "MAINTENANCE_FEE_NOT_FOUND", "관리비 납입 내역을 찾을 수 없습니다."),
+
+    /** 음식물 쓰레기 관련 에러 */
+    FOOD_WASTE_NOT_FOUND(HttpStatus.NOT_FOUND, "FOOD_WASTE_NOT_FOUND", "음식물 쓰레기 기록을 찾을 수 없습니다."),
+
+    /** 공과금 관련 에러 */
+    UTILITY_BILL_NOT_FOUND(HttpStatus.NOT_FOUND, "UTILITY_BILL_NOT_FOUND", "공과금 내역을 찾을 수 없습니다."),
+
+    /** 파일 관련 에러 */
+    FILE_UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "FILE_UPLOAD_FAILED", "파일 업로드에 실패했습니다."),
+    FILE_TOO_LARGE(HttpStatus.BAD_REQUEST, "FILE_TOO_LARGE", "파일 크기가 제한을 초과했습니다."),
+    INVALID_FILE_TYPE(HttpStatus.BAD_REQUEST, "INVALID_FILE_TYPE", "지원하지 않는 파일 형식입니다."),
+
+    /** 소비 목표 관련 에러 */
+    SPENDING_GOAL_NOT_FOUND(HttpStatus.NOT_FOUND, "SPENDING_GOAL_NOT_FOUND", "소비 목표를 찾을 수 없습니다."),
+
+    /** 단가 설정 관련 에러 */
+    UNIT_PRICE_NOT_FOUND(HttpStatus.NOT_FOUND, "UNIT_PRICE_NOT_FOUND", "단가 설정을 찾을 수 없습니다."),
+
+    /** AI 관련 에러 */
+    GEMINI_API_ERROR(HttpStatus.SERVICE_UNAVAILABLE, "GEMINI_API_ERROR", "AI 서비스에 일시적인 오류가 발생했습니다."),
 }

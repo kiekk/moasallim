@@ -12,6 +12,13 @@ spring:
 jwt:
   secret: ${JWT_SECRET}
 
+supabase:
+  storage:
+    enabled: true
+    url: ${SUPABASE_URL}
+    service-key: ${SUPABASE_SERVICE_KEY}
+    bucket: maintenance-receipts
+
 logging:
   level:
     com.moasallim: INFO

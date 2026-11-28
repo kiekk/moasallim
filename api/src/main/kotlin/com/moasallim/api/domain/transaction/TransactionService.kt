@@ -41,6 +41,10 @@ class TransactionService(
         return transactionRepository.sumAmountByBudgetBookIdAndTypeAndDateRange(budgetBookId, type, startDate, endDate)
     }
 
+    fun sumAmountByCategory(budgetBookId: Long, type: TransactionType, categoryId: Long, startDate: LocalDate, endDate: LocalDate): Long {
+        return transactionRepository.sumAmountByBudgetBookIdAndTypeAndCategoryAndDateRange(budgetBookId, type, categoryId, startDate, endDate)
+    }
+
     @Transactional
     fun create(
         budgetBookId: Long,
@@ -50,6 +54,9 @@ class TransactionService(
         amount: Long,
         description: String?,
         transactionDate: LocalDate,
+        paymentType: PaymentType?,
+        paymentDetail: String?,
+        accountNumber: String?,
     ): Transaction {
         val transaction = Transaction.create(
             budgetBookId = budgetBookId,
@@ -59,6 +66,9 @@ class TransactionService(
             amount = amount,
             description = description,
             transactionDate = transactionDate,
+            paymentType = paymentType,
+            paymentDetail = paymentDetail,
+            accountNumber = accountNumber,
         )
         return transactionRepository.save(transaction)
     }
@@ -72,9 +82,12 @@ class TransactionService(
         amount: Long,
         description: String?,
         transactionDate: LocalDate,
+        paymentType: PaymentType?,
+        paymentDetail: String?,
+        accountNumber: String?,
     ): Transaction {
         val transaction = getById(id)
-        transaction.update(categoryId, memberId, type, amount, description, transactionDate)
+        transaction.update(categoryId, memberId, type, amount, description, transactionDate, paymentType, paymentDetail, accountNumber)
         return transaction
     }
 

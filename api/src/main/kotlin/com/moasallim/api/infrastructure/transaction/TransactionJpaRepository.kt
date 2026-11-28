@@ -67,5 +67,23 @@ interface TransactionJpaRepository : JpaRepository<Transaction, Long> {
         @Param("endDate") endDate: LocalDate,
     ): Long
 
+    @Query(
+        """
+        SELECT COALESCE(SUM(t.amount), 0) FROM Transaction t
+        WHERE t.budgetBookId = :budgetBookId
+        AND t.type = :type
+        AND t.categoryId = :categoryId
+        AND t.transactionDate >= :startDate
+        AND t.transactionDate <= :endDate
+        """
+    )
+    fun sumAmountByBudgetBookIdAndTypeAndCategoryAndDateRange(
+        @Param("budgetBookId") budgetBookId: Long,
+        @Param("type") type: TransactionType,
+        @Param("categoryId") categoryId: Long,
+        @Param("startDate") startDate: LocalDate,
+        @Param("endDate") endDate: LocalDate,
+    ): Long
+
     fun deleteAllByBudgetBookId(budgetBookId: Long)
 }
