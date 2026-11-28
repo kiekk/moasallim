@@ -146,7 +146,7 @@ export default function DashboardPage() {
             to="/assets"
             className="mb-6 flex items-center justify-between gap-3 bg-white px-5 py-4 rounded-2xl shadow-sm border border-slate-100 hover:bg-slate-50 transition-colors"
           >
-            <span className="text-sm font-medium text-slate-500">순자산</span>
+            <span className="text-sm font-medium text-slate-500">{month}월 순자산</span>
             {assetSummary.accounts.length === 0 ? (
               <span className="text-sm font-bold text-blue-600">자산 계좌를 추가해 보세요</span>
             ) : (

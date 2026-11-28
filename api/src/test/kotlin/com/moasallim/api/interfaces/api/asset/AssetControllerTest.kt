@@ -102,10 +102,12 @@ class AssetControllerTest @Autowired constructor(
     }
 
     @Test
-    @DisplayName("요약과 추이의 월이 1~12가 아니면 400")
+    @DisplayName("요약과 추이의 연·월이 범위를 벗어나면 400")
     fun invalidMonthQuery() {
         performGet("$base/summary?year=2026&month=13").andExpect(status().isBadRequest)
         performGet("$base/trend?year=2026&month=0").andExpect(status().isBadRequest)
+        performGet("$base/summary?year=0&month=1").andExpect(status().isBadRequest)
+        performGet("$base/trend?year=0&month=1").andExpect(status().isBadRequest)
     }
 
     @Test

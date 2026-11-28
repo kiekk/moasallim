@@ -77,13 +77,13 @@ class AssetService(
     }
 
     fun getNetWorth(budgetBookId: Long, year: Int, month: Int): NetWorth {
-        validateMonth(month)
+        validateYearMonth(year, month)
         val accounts = getActiveAccounts(budgetBookId)
         return calculateNetWorth(accounts, readBalances(accounts), year, month)
     }
 
     fun getNetWorthTrend(budgetBookId: Long, year: Int, month: Int): List<NetWorth> {
-        validateMonth(month)
+        validateYearMonth(year, month)
         val accounts = getActiveAccounts(budgetBookId)
         val balances = readBalances(accounts)
         val endIndex = year * 12 + (month - 1)
@@ -92,8 +92,8 @@ class AssetService(
         }
     }
 
-    private fun validateMonth(month: Int) {
-        if (month !in 1..12) throw CoreException(ErrorType.BAD_REQUEST)
+    private fun validateYearMonth(year: Int, month: Int) {
+        if (year !in 1..9999 || month !in 1..12) throw CoreException(ErrorType.BAD_REQUEST)
     }
 
     private fun readBalances(accounts: List<AssetAccount>): Map<Long, List<AssetBalance>> {

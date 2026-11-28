@@ -245,4 +245,21 @@ class BudgetBookFacadeTest @Autowired constructor(
         assertThat(found.ownerMemberId).isNull()
         assertThat(found.isActive).isTrue()
     }
+
+    @Test
+    @DisplayName("소유자가 아닌 멤버의 내보내기 요청이 거절되면 계좌 명의는 그대로다")
+    fun rejectedRemoveMemberKeepsAssetOwner() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+        budgetBookFacade.joinByInviteCode(otherMember.id!!, JoinByInviteCodeRequest(created.inviteCode, "멤버"))
+        val ownerBookMemberId = budgetBookFacade.getMembers(created.id, owner.id!!).first { it.memberId == owner.id }.id
+        val account = assetService.createAccount(created.id, "내 통장", AssetType.DEPOSIT, ownerBookMemberId)
+
+        // when
+        assertThatThrownBy { budgetBookFacade.removeMember(created.id, owner.id!!, otherMember.id!!) }
+            .isInstanceOf(CoreException::class.java)
+
+        // then
+        assertThat(assetService.getAccount(created.id, account.id!!).ownerMemberId).isEqualTo(ownerBookMemberId)
+    }
 }

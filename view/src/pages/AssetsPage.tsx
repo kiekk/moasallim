@@ -82,6 +82,7 @@ export default function AssetsPage() {
   };
 
   const saveBalance = (assetId: number) => {
+    if (setBalance.isPending) return;
     if (balanceInput.trim() === '' || Number.isNaN(Number(balanceInput))) return;
     setBalance.reset();
     setBalance.mutate(
@@ -319,6 +320,7 @@ export default function AssetsPage() {
                 <input
                   type="text"
                   value={form.name}
+                  maxLength={50}
                   onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                   className={inputClass}
                   placeholder="예: 신한 주거래 통장"
