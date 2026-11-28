@@ -59,6 +59,9 @@ enum class ErrorType(val status: HttpStatus, val code: String, val message: Stri
     /** 소비 목표 관련 에러 */
     SPENDING_GOAL_NOT_FOUND(HttpStatus.NOT_FOUND, "SPENDING_GOAL_NOT_FOUND", "소비 목표를 찾을 수 없습니다."),
 
+    /** 자산 관련 에러 */
+    ASSET_ACCOUNT_NOT_FOUND(HttpStatus.NOT_FOUND, "ASSET_ACCOUNT_NOT_FOUND", "자산 계좌를 찾을 수 없습니다."),
+
     /** 단가 설정 관련 에러 */
     UNIT_PRICE_NOT_FOUND(HttpStatus.NOT_FOUND, "UNIT_PRICE_NOT_FOUND", "단가 설정을 찾을 수 없습니다."),
 
