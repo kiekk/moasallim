@@ -68,6 +68,7 @@ class AssetFacade(
         } else {
             assetService.getNetWorth(bookId, year, month - 1)
         }
+        val hasPrevious = !previous.accounts.all { it.balanceYear == null }
         val nicknames = nicknames(bookId)
         return AssetSummaryResponse(
             year = year,
@@ -75,8 +76,8 @@ class AssetFacade(
             netWorth = current.netWorth,
             totalAssets = current.totalAssets,
             totalLiabilities = current.totalLiabilities,
-            previousNetWorth = previous.netWorth,
-            change = current.netWorth - previous.netWorth,
+            previousNetWorth = if (hasPrevious) previous.netWorth else null,
+            change = if (hasPrevious) current.netWorth - previous.netWorth else null,
             accounts = current.accounts.map {
                 AssetSummaryResponse.Account(
                     id = it.account.id!!,

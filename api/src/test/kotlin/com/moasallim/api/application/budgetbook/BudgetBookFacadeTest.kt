@@ -3,6 +3,7 @@ package com.moasallim.api.application.budgetbook
 import com.moasallim.api.application.budgetbook.request.BudgetBookCreateRequest
 import com.moasallim.api.application.budgetbook.request.BudgetBookUpdateRequest
 import com.moasallim.api.application.budgetbook.request.JoinByInviteCodeRequest
+import com.moasallim.api.domain.asset.AssetAccountRepository
 import com.moasallim.api.domain.asset.AssetService
 import com.moasallim.api.domain.asset.AssetType
 import com.moasallim.api.domain.category.CategoryService
@@ -25,6 +26,7 @@ class BudgetBookFacadeTest @Autowired constructor(
     private val memberRepository: MemberRepository,
     private val categoryService: CategoryService,
     private val assetService: AssetService,
+    private val assetAccountRepository: AssetAccountRepository,
 ) : IntegrationTest() {
 
     private lateinit var owner: Member
@@ -187,6 +189,25 @@ class BudgetBookFacadeTest @Autowired constructor(
 
         // then
         assertThat(assetService.getActiveAccounts(created.id)).isEmpty()
+    }
+
+    @Test
+    @DisplayName("명의자가 지정된 계좌와 비활성 계좌가 있는 가계부도 삭제된다")
+    fun deleteWithOwnedAndDeactivatedAssets() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+        val ownerBookMemberId = budgetBookFacade.getMembers(created.id, owner.id!!).first().id
+        val owned = assetService.createAccount(created.id, "내 통장", AssetType.DEPOSIT, ownerBookMemberId)
+        assetService.setBalance(created.id, owned.id!!, 2026, 11, 3_200_000)
+        val closed = assetService.createAccount(created.id, "해지 통장", AssetType.SAVINGS, ownerBookMemberId)
+        assetService.setBalance(created.id, closed.id!!, 2026, 10, 1_000_000)
+        assetService.deactivateAccount(created.id, closed.id!!)
+
+        // when
+        budgetBookFacade.delete(created.id, owner.id!!)
+
+        // then
+        assertThat(assetAccountRepository.findAllByBudgetBookId(created.id)).isEmpty()
     }
 
     @Test

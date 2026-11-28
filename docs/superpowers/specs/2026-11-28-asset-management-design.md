@@ -130,7 +130,7 @@ Base: `/api/v1/budget-books/{bookId}/assets`. 모든 호출은 가계부 멤버�
 
 ```
 netWorth, totalAssets, totalLiabilities,
-previousNetWorth, change            // 전월 대비
+previousNetWorth, change            // 전월 대비. 전월 또는 그 이전에 입력된 잔액이 하나도 없으면 둘 다 null
 accounts: [{ id, name, type, ownerMemberId, ownerNickname,
              balance, balanceYear, balanceMonth }]   // 잔액이 없으면 balance 0, 연·월 null
 ```
@@ -139,6 +139,7 @@ accounts: [{ id, name, type, ownerMemberId, ownerNickname,
 
 계산 규칙
 - 어떤 달의 계좌 잔액 = 그 달 또는 그 이전의 가장 최근 입력값. 없으면 0.
+- 전월 이전에 입력된 잔액이 하나도 없으면 전월 대비 증감을 계산하지 않는다(null). 화면은 증감 표시를 숨긴다.
 - 비활성 계좌는 요약과 추이의 모든 달에서 제외한다. 삭제하면 과거 달의 순자산 숫자도 달라진다는 뜻이다. 단순함을 위해 감수한다.
 - 다른 가계부의 계좌 id로 호출하면 찾을 수 없음으로 처리한다.
 

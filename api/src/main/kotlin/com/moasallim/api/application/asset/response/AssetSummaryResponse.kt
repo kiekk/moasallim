@@ -8,8 +8,8 @@ data class AssetSummaryResponse(
     val netWorth: Long,
     val totalAssets: Long,
     val totalLiabilities: Long,
-    val previousNetWorth: Long,
-    val change: Long,
+    val previousNetWorth: Long?,
+    val change: Long?,
     val accounts: List<Account>,
 ) {
     data class Account(

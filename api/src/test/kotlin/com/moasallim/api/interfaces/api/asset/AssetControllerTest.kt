@@ -89,6 +89,26 @@ class AssetControllerTest @Autowired constructor(
     }
 
     @Test
+    @DisplayName("전월 이전 잔액이 없으면 전월 대비 증감은 null")
+    fun summaryFirstMonth() {
+        val deposit = createAccountId("생활비 통장", AssetType.DEPOSIT)
+        performPut("$base/$deposit/balances/2026/11", AssetBalanceRequest(3_200_000)).andExpect(status().isOk)
+
+        performGet("$base/summary?year=2026&month=11")
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.netWorth").value(3_200_000))
+            .andExpect(jsonPath("$.previousNetWorth").value(org.hamcrest.Matchers.nullValue()))
+            .andExpect(jsonPath("$.change").value(org.hamcrest.Matchers.nullValue()))
+    }
+
+    @Test
+    @DisplayName("요약과 추이의 월이 1~12가 아니면 400")
+    fun invalidMonthQuery() {
+        performGet("$base/summary?year=2026&month=13").andExpect(status().isBadRequest)
+        performGet("$base/trend?year=2026&month=0").andExpect(status().isBadRequest)
+    }
+
+    @Test
     @DisplayName("추이는 12건")
     fun trend() {
         createAccountId("생활비 통장", AssetType.DEPOSIT)
