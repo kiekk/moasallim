@@ -94,7 +94,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white pb-20 md:pb-0">
       <Header />
       <main className="max-w-2xl mx-auto px-4 py-8">
         <button onClick={() => navigate(-1)} className="text-sm text-slate-500 hover:text-slate-700 mb-6 flex items-center gap-1">

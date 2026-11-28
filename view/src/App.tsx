@@ -15,6 +15,8 @@ import RecurringPage from '@/pages/RecurringPage';
 import GoalsPage from '@/pages/GoalsPage';
 import AnnualDashboardPage from '@/pages/AnnualDashboardPage';
 import AssetsPage from '@/pages/AssetsPage';
+import AnalysisPage from '@/pages/AnalysisPage';
+import MorePage from '@/pages/MorePage';
 
 export default function App() {
   return (
@@ -115,6 +117,22 @@ export default function App() {
         element={
           <ProtectedRoute>
             <AssetsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/analysis"
+        element={
+          <ProtectedRoute>
+            <AnalysisPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/more"
+        element={
+          <ProtectedRoute>
+            <MorePage />
           </ProtectedRoute>
         }
       />

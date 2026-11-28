@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useCategories } from '@/hooks/useCategories';
 import { useMembers } from '@/hooks/useMembers';
 import { useBudgetBookContext } from '@/contexts/BudgetBookContext';
+import { todayLocal } from '@/utils/format';
 import type { TransactionResponse, TransactionType, PaymentType } from '@/types/transaction';
 
 const CARD_COMPANIES = ['신한카드', '삼성카드', 'NH카드', '현대카드', 'KB국민카드', '롯데카드', '하나카드', 'BC카드'];
@@ -37,7 +38,7 @@ export default function TransactionForm({ initialData, onClose, onSubmit }: Tran
     amount: initialData?.amount.toString() || '',
     categoryId: initialData?.categoryId.toString() || '',
     description: initialData?.description || '',
-    transactionDate: initialData?.transactionDate || new Date().toISOString().split('T')[0],
+    transactionDate: initialData?.transactionDate || todayLocal(),
     memberId: initialData?.memberId.toString() || '',
     paymentType: (initialData?.paymentType as PaymentType) || '',
     paymentDetail: initialData?.paymentDetail || '',

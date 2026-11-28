@@ -53,7 +53,7 @@ export default function MembersPage() {
   const isOwner = currentMember?.role === 'OWNER';
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 md:pb-0">
       <Header />
       <main className="max-w-2xl mx-auto px-4 py-8">
         <h2 className="text-2xl font-bold mb-6">멤버 관리</h2>

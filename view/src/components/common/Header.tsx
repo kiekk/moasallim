@@ -2,19 +2,8 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { useBudgetBookContext } from '@/contexts/BudgetBookContext';
-
-const NAV_ITEMS = [
-  { path: '/', label: '대시보드' },
-  { path: '/assets', label: '자산' },
-  { path: '/maintenance', label: '관리비' },
-  { path: '/food-waste', label: '음식물 쓰레기' },
-  { path: '/categories', label: '카테고리' },
-  { path: '/budgets', label: '예산' },
-  { path: '/members', label: '멤버' },
-  { path: '/recurring', label: '정기지출' },
-  { path: '/goals', label: '목표' },
-  { path: '/annual', label: '연간분석' },
-];
+import BottomNav from './BottomNav';
+import { MAIN_TABS, isTabActive } from './navItems';
 
 export default function Header() {
   const { user, logout } = useAuthContext();
@@ -29,6 +18,7 @@ export default function Header() {
   };
 
   return (
+    <>
     <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <div className="flex items-center space-x-6">
@@ -43,12 +33,12 @@ export default function Header() {
 
           {currentBookId && (
             <nav className="hidden md:flex items-center space-x-1">
-              {NAV_ITEMS.map((item) => (
+              {MAIN_TABS.map((item) => (
                 <button
                   key={item.path}
                   onClick={() => navigate(item.path)}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                    location.pathname === item.path
+                    isTabActive(item.path, location.pathname)
                       ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
@@ -81,21 +71,6 @@ export default function Header() {
             <>
               <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
               <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl shadow-lg z-50 py-1">
-                {currentBookId && (
-                  <div className="md:hidden border-b border-slate-100 dark:border-slate-700 pb-1 mb-1">
-                    {NAV_ITEMS.map((item) => (
-                      <button
-                        key={item.path}
-                        onClick={() => { setMenuOpen(false); navigate(item.path); }}
-                        className={`w-full text-left px-4 py-2.5 text-sm font-medium ${
-                          location.pathname === item.path ? 'text-blue-600 bg-blue-50 dark:bg-blue-900/40 dark:text-blue-300' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
                 <button
                   onClick={() => { setMenuOpen(false); navigate('/settings'); }}
                   className="w-full text-left px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 font-medium"
@@ -120,5 +95,7 @@ export default function Header() {
         </div>
       </div>
     </header>
+    {currentBookId && <BottomNav />}
+    </>
   );
 }

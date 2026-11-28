@@ -2,6 +2,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis
 import { COLORS } from '@/utils/constants';
 import type { DashboardResponse, CategoryBreakdownResponse, DailyTrendResponse, MonthlyTrendResponse, AnnualTrendResponse } from '@/types/stats';
 import type { ViewMode } from './PeriodSelector';
+import SummaryCards from './SummaryCards';
 
 interface DashboardProps {
   dashboard: DashboardResponse | undefined;
@@ -21,7 +22,6 @@ export default function Dashboard({
   viewMode,
 }: DashboardProps) {
   const summary = dashboard?.summary ?? { totalIncome: 0, totalExpense: 0, balance: 0 };
-  const comparison = dashboard?.comparison;
 
   const categoryData = (categoryBreakdown?.items ?? [])
     .filter((i) => i.type === 'EXPENSE')
@@ -56,45 +56,7 @@ export default function Dashboard({
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 transition-all hover:shadow-md relative overflow-hidden group">
-          <div className="relative z-10">
-            <p className="text-sm font-semibold text-slate-400 uppercase tracking-wider">
-              {isTrendMode ? '누적 자산' : '이번 달 잔액'}
-            </p>
-            <p className={`text-2xl font-bold mt-1 tabular-nums ${summary.balance >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
-              ₩{summary.balance.toLocaleString()}
-            </p>
-            {viewMode === 'current' && comparison && (
-              <p className="mt-2 text-[11px] font-bold flex items-center gap-1">
-                {comparison.direction === 'UP' ? (
-                  <span className="text-blue-500">
-                    지난달보다 ₩{Math.abs(comparison.currentBalance - comparison.previousBalance).toLocaleString()} 증가
-                  </span>
-                ) : comparison.direction === 'DOWN' ? (
-                  <span className="text-red-500">
-                    지난달보다 ₩{Math.abs(comparison.currentBalance - comparison.previousBalance).toLocaleString()} 감소
-                  </span>
-                ) : (
-                  <span className="text-slate-400">지난달과 동일</span>
-                )}
-              </p>
-            )}
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-          <p className="text-sm font-semibold text-slate-400 uppercase tracking-wider">총 수입</p>
-          <p className="text-2xl font-bold mt-1 text-emerald-600 tabular-nums">
-            +₩{summary.totalIncome.toLocaleString()}
-          </p>
-        </div>
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-          <p className="text-sm font-semibold text-slate-400 uppercase tracking-wider">총 지출</p>
-          <p className="text-2xl font-bold mt-1 text-red-500 tabular-nums">
-            -₩{summary.totalExpense.toLocaleString()}
-          </p>
-        </div>
-      </div>
+      <SummaryCards dashboard={dashboard} isTrendMode={isTrendMode} showComparison={viewMode === 'current'} />
 
       <div className="grid grid-cols-1 gap-6">
         {isTrendMode ? (

@@ -5,6 +5,7 @@ import Header from '@/components/common/Header';
 import { useBudgetBookContext } from '@/contexts/BudgetBookContext';
 import { useFoodWasteRecords, useFoodWasteStats, useFoodWasteYearlyStats, useCreateFoodWaste, useUpdateFoodWaste, useDeleteFoodWaste } from '@/hooks/useFoodWaste';
 import type { FoodWasteResponse } from '@/types/foodWaste';
+import { todayLocal } from '@/utils/format';
 
 const MONTH_LABELS = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
 
@@ -24,7 +25,7 @@ export default function FoodWastePage() {
   const updateRecord = useUpdateFoodWaste(bookId);
   const deleteRecord = useDeleteFoodWaste(bookId);
 
-  const [formData, setFormData] = useState({ recordDate: new Date().toISOString().split('T')[0], weight: '', notes: '' });
+  const [formData, setFormData] = useState({ recordDate: todayLocal(), weight: '', notes: '' });
 
   if (!bookId) return <Navigate to="/books" replace />;
 
@@ -45,7 +46,7 @@ export default function FoodWastePage() {
 
   const openCreate = () => {
     setEditingRecord(null);
-    setFormData({ recordDate: new Date().toISOString().split('T')[0], weight: '', notes: '' });
+    setFormData({ recordDate: todayLocal(), weight: '', notes: '' });
     setIsFormOpen(true);
   };
 
@@ -71,7 +72,7 @@ export default function FoodWastePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 md:pb-0">
       <Header />
       <main className="max-w-3xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">

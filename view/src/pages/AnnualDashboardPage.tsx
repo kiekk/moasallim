@@ -173,7 +173,7 @@ export default function AnnualDashboardPage() {
       : Array.from({ length: 12 }, (_, i) => ({ month: i + 1, income: 0, expense: 0, savings: 0 }));
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 md:pb-0">
       <Header />
       <main className="max-w-5xl mx-auto px-4 py-8">
         <div className="flex items-center gap-4 mb-6">
