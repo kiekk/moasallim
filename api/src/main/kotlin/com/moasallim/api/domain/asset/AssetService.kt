@@ -37,7 +37,7 @@ class AssetService(
         name: String,
         type: AssetType,
         ownerMemberId: Long?,
-        sortOrder: Int,
+        sortOrder: Int?,
     ): AssetAccount {
         val account = getAccount(budgetBookId, assetId)
         account.update(name, type, ownerMemberId, sortOrder)

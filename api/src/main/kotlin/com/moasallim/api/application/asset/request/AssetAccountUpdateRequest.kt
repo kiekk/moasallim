@@ -6,5 +6,5 @@ data class AssetAccountUpdateRequest(
     val name: String,
     val type: AssetType,
     val ownerMemberId: Long? = null,
-    val sortOrder: Int = 0,
+    val sortOrder: Int? = null,
 )

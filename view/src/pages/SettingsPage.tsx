@@ -94,7 +94,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white pb-20 md:pb-0">
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 md:pb-0">
       <Header />
       <main className="max-w-2xl mx-auto px-4 py-8">
         <button onClick={() => navigate(-1)} className="text-sm text-slate-500 hover:text-slate-700 mb-6 flex items-center gap-1">
@@ -104,7 +104,7 @@ export default function SettingsPage() {
 
         <h2 className="text-2xl font-bold mb-8">설정</h2>
 
-        <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-6">
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
           <h3 className="text-lg font-bold mb-2">Gemini API 키</h3>
           <p className="text-sm text-slate-500 mb-2">
             AI 금융 조언 기능에 사용됩니다. Gemini API 키가 필요합니다.
@@ -151,13 +151,13 @@ export default function SettingsPage() {
             </div>
           )}
         </div>
-        <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 mt-6">
-          <h3 className="text-lg font-bold mb-4 dark:text-white">테마</h3>
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 mt-6">
+          <h3 className="text-lg font-bold mb-4">테마</h3>
           <div className="flex gap-2">
             {(['light', 'dark', 'system'] as const).map((t) => (
               <button key={t} onClick={() => setTheme(t)}
                 className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all ${
-                  theme === t ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                  theme === t ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
                 }`}>
                 {t === 'light' ? '라이트' : t === 'dark' ? '다크' : '시스템'}
               </button>
@@ -168,19 +168,19 @@ export default function SettingsPage() {
         {bookId && (
           <>
             {/* 단가 설정 */}
-            <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 mt-6">
-              <h3 className="text-lg font-bold mb-4 dark:text-white">단가 설정</h3>
+            <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 mt-6">
+              <h3 className="text-lg font-bold mb-4">단가 설정</h3>
               <div className="space-y-3">
                 {UNIT_PRICE_TYPES.map(({ type, label, unit }) => (
                   <div key={type} className="flex items-center gap-3">
-                    <span className="text-sm w-32 text-slate-600 dark:text-slate-400 flex-shrink-0">{label}</span>
+                    <span className="text-sm w-32 text-slate-600 flex-shrink-0">{label}</span>
                     <input
                       type="number"
                       min={0}
                       value={unitPriceInputs[type] ?? ''}
                       onChange={(e) => setUnitPriceInputs((prev) => ({ ...prev, [type]: e.target.value }))}
                       placeholder="0"
-                      className="flex-1 px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-xl text-sm bg-white dark:bg-slate-700 dark:text-white"
+                      className="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white"
                     />
                     <span className="text-xs text-slate-400 w-10 flex-shrink-0">원/{unit}</span>
                     <button
@@ -196,18 +196,18 @@ export default function SettingsPage() {
             </div>
 
             {/* 알림 설정 */}
-            <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 mt-6">
-              <h3 className="text-lg font-bold mb-4 dark:text-white">알림 설정</h3>
+            <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 mt-6">
+              <h3 className="text-lg font-bold mb-4">알림 설정</h3>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">예산 초과 알림</p>
+                    <p className="text-sm font-medium text-slate-700">예산 초과 알림</p>
                     <p className="text-xs text-slate-400">예산 사용률이 임계값을 초과하면 알림</p>
                   </div>
                   <button
                     onClick={() => setNotifForm((f) => ({ ...f, budgetExceededEnabled: !f.budgetExceededEnabled }))}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      notifForm.budgetExceededEnabled ? 'bg-blue-600' : 'bg-slate-200 dark:bg-slate-600'
+                      notifForm.budgetExceededEnabled ? 'bg-blue-600' : 'bg-slate-200'
                     }`}
                   >
                     <span
@@ -226,7 +226,7 @@ export default function SettingsPage() {
                       max={100}
                       value={notifForm.budgetExceededThreshold}
                       onChange={(e) => setNotifForm((f) => ({ ...f, budgetExceededThreshold: Number(e.target.value) }))}
-                      className="w-20 px-3 py-1.5 border border-slate-200 dark:border-slate-600 rounded-xl text-sm bg-white dark:bg-slate-700 dark:text-white"
+                      className="w-20 px-3 py-1.5 border border-slate-200 rounded-xl text-sm bg-white"
                     />
                     <span className="text-xs text-slate-400">%</span>
                   </div>
@@ -243,13 +243,13 @@ export default function SettingsPage() {
             </div>
 
             {/* 데이터 내보내기 */}
-            <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 mt-6">
-              <h3 className="text-lg font-bold mb-4 dark:text-white">데이터 내보내기</h3>
+            <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 mt-6">
+              <h3 className="text-lg font-bold mb-4">데이터 내보내기</h3>
               <div className="flex gap-2 mb-4">
                 <select
                   value={exportYear}
                   onChange={(e) => setExportYear(Number(e.target.value))}
-                  className="px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-xl text-sm bg-white dark:bg-slate-700 dark:text-white"
+                  className="px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white"
                 >
                   {Array.from({ length: 5 }, (_, i) => now.getFullYear() - 2 + i).map((y) => (
                     <option key={y} value={y}>{y}년</option>
@@ -258,7 +258,7 @@ export default function SettingsPage() {
                 <select
                   value={exportMonth}
                   onChange={(e) => setExportMonth(Number(e.target.value))}
-                  className="px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-xl text-sm bg-white dark:bg-slate-700 dark:text-white"
+                  className="px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white"
                 >
                   <option value={0}>전체</option>
                   {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (

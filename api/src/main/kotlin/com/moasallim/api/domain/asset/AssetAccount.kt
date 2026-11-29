@@ -32,11 +32,12 @@ class AssetAccount(
     var isActive: Boolean = true,
 ) : BaseEntity() {
 
-    fun update(name: String, type: AssetType, ownerMemberId: Long?, sortOrder: Int) {
+    /** sortOrder를 주지 않으면 기존 순서를 유지한다. */
+    fun update(name: String, type: AssetType, ownerMemberId: Long?, sortOrder: Int?) {
         this.name = validName(name)
         this.type = type
         this.ownerMemberId = ownerMemberId
-        this.sortOrder = sortOrder
+        this.sortOrder = sortOrder ?: this.sortOrder
     }
 
     fun deactivate() {

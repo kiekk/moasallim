@@ -131,6 +131,12 @@ class AssetControllerTest @Autowired constructor(
             .andExpect(jsonPath("$.data.name").value("비상금"))
             .andExpect(jsonPath("$.data.type").value("SAVINGS"))
             .andExpect(jsonPath("$.data.sortOrder").value(2))
+
+        // 순서를 보내지 않으면 기존 순서를 유지한다
+        performPatch("$base/$id", mapOf("name" to "비상금2", "type" to "SAVINGS"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.data.name").value("비상금2"))
+            .andExpect(jsonPath("$.data.sortOrder").value(2))
     }
 
     @Test
