@@ -9,6 +9,7 @@ class NotificationSettingsService(
     private val notificationSettingsRepository: NotificationSettingsRepository,
 ) {
 
+    @Transactional
     fun getOrCreate(memberId: Long, budgetBookId: Long): NotificationSettings {
         return notificationSettingsRepository.findByMemberIdAndBudgetBookId(memberId, budgetBookId)
             ?: notificationSettingsRepository.save(NotificationSettings.createDefault(memberId, budgetBookId))
