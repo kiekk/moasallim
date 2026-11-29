@@ -60,4 +60,14 @@ class TransactionRepositoryImpl(
     ): Long {
         return transactionJpaRepository.sumAmountByBudgetBookIdAndTypeAndDateRange(budgetBookId, type, startDate, endDate)
     }
+
+    override fun sumAmountByBudgetBookIdAndTypeAndCategoryAndDateRange(
+        budgetBookId: Long,
+        type: TransactionType,
+        categoryId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): Long {
+        return transactionJpaRepository.sumAmountByBudgetBookIdAndTypeAndCategoryAndDateRange(budgetBookId, type, categoryId, startDate, endDate)
+    }
 }

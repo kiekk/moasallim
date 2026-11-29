@@ -93,4 +93,35 @@ class StatsController(
         val response = statsFacade.getCategoryBreakdown(bookId, year, month, user.id)
         return ResponseEntity.ok(response)
     }
+
+    @GetMapping("/annual-summary")
+    fun getAnnualSummary(
+        @CurrentUser user: UserPrincipal,
+        @PathVariable bookId: Long,
+        @RequestParam year: Int,
+    ): ResponseEntity<AnnualSummaryResponse> {
+        val response = statsFacade.getAnnualSummary(bookId, year, user.id)
+        return ResponseEntity.ok(response)
+    }
+
+    @GetMapping("/maintenance-analysis")
+    fun getMaintenanceAnalysis(
+        @CurrentUser user: UserPrincipal,
+        @PathVariable bookId: Long,
+        @RequestParam year: Int,
+    ): ResponseEntity<MaintenanceAnalysisResponse> {
+        val response = statsFacade.getMaintenanceAnalysis(bookId, year, user.id)
+        return ResponseEntity.ok(response)
+    }
+
+    @GetMapping("/monthly-report")
+    fun getMonthlyReport(
+        @CurrentUser user: UserPrincipal,
+        @PathVariable bookId: Long,
+        @RequestParam year: Int,
+        @RequestParam month: Int,
+    ): ResponseEntity<MonthlyReportResponse> {
+        val response = statsFacade.getMonthlyReport(bookId, user.id, year, month)
+        return ResponseEntity.ok(response)
+    }
 }

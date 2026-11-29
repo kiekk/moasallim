@@ -43,6 +43,9 @@ dependencies {
     // Jasypt (Property Encryption)
     implementation("com.github.ulisesbocchio:jasypt-spring-boot-starter:3.0.5")
 
+    // WebClient (for Supabase Storage & Gemini API)
+    implementation("org.springframework.boot:spring-boot-starter-webflux")
+
     // Database
     runtimeOnly("org.postgresql:postgresql")
     implementation("org.flywaydb:flyway-core")

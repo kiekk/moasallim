@@ -59,6 +59,9 @@ class TransactionServiceTest @Autowired constructor(
             amount = 15000,
             description = "점심 식사",
             transactionDate = LocalDate.of(2025, 1, 15),
+            paymentType = null,
+            paymentDetail = null,
+            accountNumber = null,
         )
 
         // then
@@ -72,10 +75,10 @@ class TransactionServiceTest @Autowired constructor(
     @DisplayName("거래 내역을 수정할 수 있다")
     fun update() {
         // given
-        val tx = transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 15000, "점심", LocalDate.now())
+        val tx = transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 15000, "점심", LocalDate.now(), null, null, null)
 
         // when
-        val updated = transactionService.update(tx.id!!, categoryId, bookMemberId, TransactionType.EXPENSE, 20000, "저녁", LocalDate.now())
+        val updated = transactionService.update(tx.id!!, categoryId, bookMemberId, TransactionType.EXPENSE, 20000, "저녁", LocalDate.now(), null, null, null)
 
         // then
         assertThat(updated.amount).isEqualTo(20000)
@@ -86,7 +89,7 @@ class TransactionServiceTest @Autowired constructor(
     @DisplayName("거래 내역을 삭제할 수 있다")
     fun delete() {
         // given
-        val tx = transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 15000, "점심", LocalDate.now())
+        val tx = transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 15000, "점심", LocalDate.now(), null, null, null)
 
         // when
         transactionService.delete(tx.id!!)
@@ -103,9 +106,9 @@ class TransactionServiceTest @Autowired constructor(
     fun sumAmount() {
         // given
         val date = LocalDate.of(2025, 1, 15)
-        transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 10000, "식사1", date)
-        transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 20000, "식사2", date)
-        transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 30000, "식사3", date)
+        transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 10000, "식사1", date, null, null, null)
+        transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 20000, "식사2", date, null, null, null)
+        transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 30000, "식사3", date, null, null, null)
 
         // when
         val sum = transactionService.sumAmount(bookId, TransactionType.EXPENSE, LocalDate.of(2025, 1, 1), LocalDate.of(2025, 1, 31))
@@ -118,8 +121,8 @@ class TransactionServiceTest @Autowired constructor(
     @DisplayName("필터로 거래 내역을 조회할 수 있다")
     fun getWithFilters() {
         // given
-        transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 10000, "1월", LocalDate.of(2025, 1, 15))
-        transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 20000, "2월", LocalDate.of(2025, 2, 15))
+        transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 10000, "1월", LocalDate.of(2025, 1, 15), null, null, null)
+        transactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 20000, "2월", LocalDate.of(2025, 2, 15), null, null, null)
 
         // when
         val result = transactionService.getByBudgetBookIdWithFilters(

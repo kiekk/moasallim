@@ -1,3 +1,5 @@
+import MonthNav from './MonthNav';
+
 export type ViewMode = 'current' | 'monthly_trend' | 'yearly_trend';
 
 interface PeriodSelectorProps {
@@ -12,23 +14,7 @@ interface PeriodSelectorProps {
 export default function PeriodSelector({ viewMode, setViewMode, year, month, onPrev, onNext }: PeriodSelectorProps) {
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-      {viewMode === 'current' && (
-        <div className="flex items-center gap-2">
-          <button onClick={onPrev} className="p-2 hover:bg-slate-100 rounded-xl transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <span className="text-lg font-bold text-slate-800 min-w-[120px] text-center">
-            {year}년 {month}월
-          </span>
-          <button onClick={onNext} className="p-2 hover:bg-slate-100 rounded-xl transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-      )}
+      {viewMode === 'current' && <MonthNav year={year} month={month} onPrev={onPrev} onNext={onNext} />}
 
       <div className="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-100 flex items-center w-full sm:w-auto">
         <button

@@ -32,6 +32,9 @@ class TransactionFacade(
             amount = request.amount,
             description = request.description,
             transactionDate = request.transactionDate,
+            paymentType = request.paymentType,
+            paymentDetail = request.paymentDetail,
+            accountNumber = request.accountNumber,
         )
         return enrichTransactionResponse(transaction)
     }
@@ -91,6 +94,9 @@ class TransactionFacade(
             amount = request.amount,
             description = request.description,
             transactionDate = request.transactionDate,
+            paymentType = request.paymentType,
+            paymentDetail = request.paymentDetail,
+            accountNumber = request.accountNumber,
         )
         return enrichTransactionResponse(transaction)
     }

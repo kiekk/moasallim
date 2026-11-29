@@ -16,7 +16,13 @@ export default function OAuthCallbackPage() {
     if (accessToken && refreshToken) {
       setTokens(accessToken, refreshToken);
       refreshUser().then(() => {
-        navigate('/books', { replace: true });
+        const pendingInvite = sessionStorage.getItem('pendingInviteCode');
+        if (pendingInvite) {
+          sessionStorage.removeItem('pendingInviteCode');
+          navigate(`/invite/${pendingInvite}`, { replace: true });
+        } else {
+          navigate('/', { replace: true });
+        }
       });
     } else {
       navigate('/login', { replace: true });

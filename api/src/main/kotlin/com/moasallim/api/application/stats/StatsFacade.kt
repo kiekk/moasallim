@@ -2,11 +2,17 @@ package com.moasallim.api.application.stats
 
 import com.moasallim.api.application.stats.response.*
 import com.moasallim.api.application.transaction.response.TransactionResponse
+import com.moasallim.api.domain.ai.AiAdvisorService
 import com.moasallim.api.domain.budgetbook.BudgetBookService
 import com.moasallim.api.domain.budget.MonthlyBudgetService
 import com.moasallim.api.domain.category.CategoryService
+import com.moasallim.api.domain.maintenancefee.MaintenanceFeeService
+import com.moasallim.api.domain.membersettings.MemberSettingsService
 import com.moasallim.api.domain.transaction.TransactionService
 import com.moasallim.api.domain.transaction.TransactionType
+import com.moasallim.api.domain.utilitybill.UtilityBillService
+import org.jasypt.encryption.StringEncryptor
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
@@ -19,6 +25,11 @@ class StatsFacade(
     private val monthlyBudgetService: MonthlyBudgetService,
     private val budgetBookService: BudgetBookService,
     private val categoryService: CategoryService,
+    private val maintenanceFeeService: MaintenanceFeeService,
+    private val utilityBillService: UtilityBillService,
+    private val aiAdvisorService: AiAdvisorService,
+    private val memberSettingsService: MemberSettingsService,
+    @Qualifier("jasyptStringEncryptor") private val stringEncryptor: StringEncryptor,
 ) {
 
     fun getDashboard(bookId: Long, year: Int, month: Int, memberId: Long): DashboardResponse {
@@ -224,5 +235,152 @@ class StatsFacade(
         }.sortedByDescending { it.totalAmount }
 
         return CategoryBreakdownResponse(items = items)
+    }
+
+    fun getAnnualSummary(bookId: Long, year: Int, memberId: Long): AnnualSummaryResponse {
+        budgetBookService.validateMembership(bookId, memberId)
+
+        val months = (1..12).map { month ->
+            val startDate = LocalDate.of(year, month, 1)
+            val endDate = startDate.withDayOfMonth(startDate.lengthOfMonth())
+            val income = transactionService.sumAmount(bookId, TransactionType.INCOME, startDate, endDate)
+            val expense = transactionService.sumAmount(bookId, TransactionType.EXPENSE, startDate, endDate)
+            AnnualSummaryResponse.MonthlySummary(
+                month = month,
+                income = income,
+                expense = expense,
+                savings = income - expense,
+            )
+        }
+
+        val totalIncome = months.sumOf { it.income }
+        val totalExpense = months.sumOf { it.expense }
+        val totalSavings = totalIncome - totalExpense
+        val savingsRate = if (totalIncome > 0) {
+            Math.round(totalSavings.toDouble() / totalIncome * 100 * 100) / 100.0
+        } else 0.0
+
+        return AnnualSummaryResponse(
+            year = year,
+            months = months,
+            totalIncome = totalIncome,
+            totalExpense = totalExpense,
+            totalSavings = totalSavings,
+            savingsRate = savingsRate,
+        )
+    }
+
+    fun getMaintenanceAnalysis(bookId: Long, year: Int, memberId: Long): MaintenanceAnalysisResponse {
+        budgetBookService.validateMembership(bookId, memberId)
+
+        val currentFees = maintenanceFeeService.getByBudgetBookIdAndYear(bookId, year)
+            .associateBy { it.month }
+        val previousFees = maintenanceFeeService.getByBudgetBookIdAndYear(bookId, year - 1)
+            .associateBy { it.month }
+
+        val currentUtilities = utilityBillService.getByBudgetBookIdAndYear(bookId, year)
+            .groupBy { it.month }
+        val previousUtilities = utilityBillService.getByBudgetBookIdAndYear(bookId, year - 1)
+            .groupBy { it.month }
+
+        val monthlyComparison = (1..12).map { month ->
+            val currentFee = currentFees[month]?.amount
+            val previousFee = previousFees[month]?.amount
+            val changePercent = if (previousFee != null && previousFee != 0L && currentFee != null) {
+                Math.round((currentFee - previousFee).toDouble() / previousFee * 100 * 100) / 100.0
+            } else null
+
+            val currentUtil = currentUtilities[month]?.associate { it.type.name to it.amount } ?: emptyMap()
+            val previousUtil = previousUtilities[month]?.associate { it.type.name to it.amount } ?: emptyMap()
+
+            MaintenanceAnalysisResponse.MonthComparison(
+                month = month,
+                currentFee = currentFee,
+                previousFee = previousFee,
+                changePercent = changePercent,
+                currentUtilities = currentUtil,
+                previousUtilities = previousUtil,
+            )
+        }
+
+        return MaintenanceAnalysisResponse(
+            year = year,
+            monthlyComparison = monthlyComparison,
+        )
+    }
+
+    fun getMonthlyReport(bookId: Long, memberId: Long, year: Int, month: Int): MonthlyReportResponse {
+        budgetBookService.validateMembership(bookId, memberId)
+
+        val startDate = LocalDate.of(year, month, 1)
+        val endDate = startDate.withDayOfMonth(startDate.lengthOfMonth())
+
+        val totalIncome = transactionService.sumAmount(bookId, TransactionType.INCOME, startDate, endDate)
+        val totalExpense = transactionService.sumAmount(bookId, TransactionType.EXPENSE, startDate, endDate)
+        val savings = totalIncome - totalExpense
+        val savingsRate = if (totalIncome > 0) {
+            Math.round(savings.toDouble() / totalIncome * 100 * 100) / 100.0
+        } else 0.0
+
+        // Top 5 categories by expense
+        val transactions = transactionService.getByBudgetBookIdAndDateRange(bookId, startDate, endDate)
+        val categories = categoryService.getAllByBudgetBookId(bookId)
+        val categoryMap = categories.associateBy { it.id!! }
+
+        val expenseTransactions = transactions.filter { it.type == TransactionType.EXPENSE }
+        val categoryTotals = expenseTransactions
+            .groupBy { it.categoryId }
+            .map { (catId, txList) ->
+                val catName = categoryMap[catId]?.name ?: "기타"
+                catId to Pair(catName, txList.sumOf { it.amount })
+            }
+            .sortedByDescending { it.second.second }
+            .take(5)
+
+        val topCategories = categoryTotals.map { (_, pair) ->
+            val (catName, amount) = pair
+            val percent = if (totalExpense > 0) {
+                Math.round(amount.toDouble() / totalExpense * 100 * 100) / 100.0
+            } else 0.0
+            MonthlyReportResponse.CategorySummary(name = catName, amount = amount, percent = percent)
+        }
+
+        val summary = buildSummaryText(year, month, totalIncome, totalExpense, savings, savingsRate, topCategories)
+
+        // Optional AI analysis
+        val aiAnalysis = runCatching {
+            val settings = memberSettingsService.getByMemberId(memberId)
+            val encryptedKey = settings?.geminiApiKey
+            val decryptedKey = encryptedKey?.let {
+                runCatching { stringEncryptor.decrypt(it) }.getOrNull()
+            }
+            aiAdvisorService.getFinancialAdvice(summary, decryptedKey)
+        }.getOrNull()
+
+        return MonthlyReportResponse(
+            year = year,
+            month = month,
+            summary = summary,
+            totalIncome = totalIncome,
+            totalExpense = totalExpense,
+            savings = savings,
+            savingsRate = savingsRate,
+            topCategories = topCategories,
+            aiAnalysis = aiAnalysis,
+        )
+    }
+
+    private fun buildSummaryText(
+        year: Int,
+        month: Int,
+        totalIncome: Long,
+        totalExpense: Long,
+        savings: Long,
+        savingsRate: Double,
+        topCategories: List<MonthlyReportResponse.CategorySummary>,
+    ): String {
+        val categoryText = topCategories.joinToString(", ") { "${it.name}: ${it.amount}원 (${it.percent}%)" }
+        return "${year}년 ${month}월 월간 리포트: 총 수입 ${totalIncome}원, 총 지출 ${totalExpense}원, 저축 ${savings}원 (저축률 ${savingsRate}%). " +
+            "주요 지출 카테고리: $categoryText"
     }
 }

@@ -26,10 +26,9 @@ export default function TransactionList({ pageData, onDelete, onEdit, page, onPa
 
   return (
     <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-      <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="p-4 md:p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h3 className="text-lg font-bold text-slate-800">최근 내역</h3>
-          <p className="text-sm text-slate-400 font-medium">관리 내역을 한눈에 확인하세요</p>
+          <h3 className="text-lg font-bold text-slate-800">내역</h3>
         </div>
 
         <div className="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto overflow-x-auto">
@@ -56,12 +55,40 @@ export default function TransactionList({ pageData, onDelete, onEdit, page, onPa
 
       <div className="overflow-x-auto">
         {viewMode === 'all' ? (
-          <table className="w-full text-left">
+          <>
+          <ul className="md:hidden divide-y divide-slate-100">
+            {transactions.length > 0 ? (
+              transactions.map((t) => (
+                <li key={t.id} className="flex items-center gap-2 pl-4 pr-2 py-3">
+                  <button onClick={() => onEdit(t)} className="min-w-0 flex-1 flex items-center justify-between gap-3 text-left">
+                    <span className="min-w-0">
+                      <span className="block font-bold text-slate-700 truncate">{t.description || t.categoryName}</span>
+                      <span className="block text-xs text-slate-400 truncate">
+                        {t.transactionDate.slice(5).replace('-', '/')} · {t.categoryName} · {t.memberNickname ?? '나'}
+                      </span>
+                    </span>
+                    <span className={`shrink-0 font-black tabular-nums ${t.type === 'INCOME' ? 'text-emerald-500' : 'text-red-500'}`}>
+                      {t.type === 'INCOME' ? '+' : '-'}₩{t.amount.toLocaleString()}
+                    </span>
+                  </button>
+                  <button onClick={() => onDelete(t.id)} aria-label="삭제" className="shrink-0 p-2 text-slate-300 hover:text-red-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </li>
+              ))
+            ) : (
+              <li className="px-6 py-12 text-center text-slate-400 font-bold">내역이 없습니다.</li>
+            )}
+          </ul>
+          <table className="hidden md:table w-full text-left whitespace-nowrap">
             <thead>
               <tr className="bg-slate-50/50">
                 <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">사용자</th>
                 <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">내용</th>
                 <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">카테고리</th>
+                <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">결제수단</th>
                 <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">금액</th>
                 <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">날짜</th>
                 <th className="px-6 py-4"></th>
@@ -83,6 +110,24 @@ export default function TransactionList({ pageData, onDelete, onEdit, page, onPa
                       <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-lg uppercase">
                         {t.categoryName}
                       </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      {t.paymentType ? (
+                        <div className="flex flex-col gap-1">
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md w-fit ${
+                            t.paymentType === 'CARD' ? 'bg-blue-50 text-blue-500' :
+                            t.paymentType === 'CASH' ? 'bg-emerald-50 text-emerald-500' :
+                            'bg-purple-50 text-purple-500'
+                          }`}>
+                            {t.paymentType === 'CARD' ? '카드' : t.paymentType === 'CASH' ? '현금' : '계좌'}
+                          </span>
+                          {t.paymentDetail && (
+                            <span className="text-[10px] text-slate-400 font-medium">{t.paymentDetail}</span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-[10px] text-slate-300">-</span>
+                      )}
                     </td>
                     <td className="px-6 py-4 font-black tabular-nums">
                       <span className={t.type === 'INCOME' ? 'text-emerald-500' : 'text-red-500'}>
@@ -116,13 +161,14 @@ export default function TransactionList({ pageData, onDelete, onEdit, page, onPa
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="px-6 py-20 text-center text-slate-400 font-bold italic">
+                  <td colSpan={7} className="px-6 py-20 text-center text-slate-400 font-bold italic">
                     내역이 없습니다.
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
+          </>
         ) : (
           <div className="p-6 space-y-8">
             {groupedByField.map(([groupName, items]) => {

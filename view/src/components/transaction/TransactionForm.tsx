@@ -2,7 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useCategories } from '@/hooks/useCategories';
 import { useMembers } from '@/hooks/useMembers';
 import { useBudgetBookContext } from '@/contexts/BudgetBookContext';
-import type { TransactionResponse, TransactionType } from '@/types/transaction';
+import { todayLocal } from '@/utils/format';
+import type { TransactionResponse, TransactionType, PaymentType } from '@/types/transaction';
+
+const CARD_COMPANIES = ['신한카드', '삼성카드', 'NH카드', '현대카드', 'KB국민카드', '롯데카드', '하나카드', 'BC카드'];
+const BANKS = ['신한은행', '우리은행', 'KB국민은행', '하나은행', 'NH농협은행', 'IBK기업은행', '카카오뱅크', '토스뱅크'];
 
 interface TransactionFormProps {
   initialData?: TransactionResponse;
@@ -15,6 +19,9 @@ interface TransactionFormProps {
     amount: number;
     description: string;
     transactionDate: string;
+    paymentType?: PaymentType;
+    paymentDetail?: string;
+    accountNumber?: string;
   }) => void;
 }
 
@@ -31,8 +38,11 @@ export default function TransactionForm({ initialData, onClose, onSubmit }: Tran
     amount: initialData?.amount.toString() || '',
     categoryId: initialData?.categoryId.toString() || '',
     description: initialData?.description || '',
-    transactionDate: initialData?.transactionDate || new Date().toISOString().split('T')[0],
+    transactionDate: initialData?.transactionDate || todayLocal(),
     memberId: initialData?.memberId.toString() || '',
+    paymentType: (initialData?.paymentType as PaymentType) || '',
+    paymentDetail: initialData?.paymentDetail || '',
+    accountNumber: initialData?.accountNumber || '',
   });
 
   useEffect(() => {
@@ -64,6 +74,9 @@ export default function TransactionForm({ initialData, onClose, onSubmit }: Tran
       amount: Math.round(Number(formData.amount)),
       description: formData.description,
       transactionDate: formData.transactionDate,
+      paymentType: formData.paymentType || undefined,
+      paymentDetail: formData.paymentDetail || undefined,
+      accountNumber: formData.accountNumber || undefined,
     });
   };
 
@@ -158,6 +171,55 @@ export default function TransactionForm({ initialData, onClose, onSubmit }: Tran
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 ml-1">결제수단</label>
+              <div className="flex bg-slate-100 p-1 rounded-xl mb-3">
+                {(['CARD', 'CASH', 'ACCOUNT'] as const).map((pt) => (
+                  <button
+                    key={pt}
+                    type="button"
+                    onClick={() => setFormData(prev => ({ ...prev, paymentType: pt, paymentDetail: '', accountNumber: '' }))}
+                    className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${
+                      formData.paymentType === pt ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'
+                    }`}
+                  >
+                    {pt === 'CARD' ? '카드' : pt === 'CASH' ? '현금' : '계좌'}
+                  </button>
+                ))}
+              </div>
+
+              {formData.paymentType === 'CARD' && (
+                <select
+                  value={formData.paymentDetail}
+                  onChange={(e) => setFormData(prev => ({ ...prev, paymentDetail: e.target.value }))}
+                  className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-blue-100 transition-all cursor-pointer appearance-none"
+                >
+                  <option value="">카드사 선택</option>
+                  {CARD_COMPANIES.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              )}
+
+              {formData.paymentType === 'ACCOUNT' && (
+                <div className="space-y-3">
+                  <select
+                    value={formData.paymentDetail}
+                    onChange={(e) => setFormData(prev => ({ ...prev, paymentDetail: e.target.value }))}
+                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-blue-100 transition-all cursor-pointer appearance-none"
+                  >
+                    <option value="">은행 선택</option>
+                    {BANKS.map(b => <option key={b} value={b}>{b}</option>)}
+                  </select>
+                  <input
+                    type="text"
+                    placeholder="계좌번호"
+                    value={formData.accountNumber}
+                    onChange={(e) => setFormData(prev => ({ ...prev, accountNumber: e.target.value }))}
+                    className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-5 py-3 text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-blue-100 transition-all placeholder:text-slate-300"
+                  />
+                </div>
+              )}
             </div>
 
             <div>

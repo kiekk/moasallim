@@ -57,8 +57,7 @@ client.interceptors.response.use(
       }
 
       try {
-        const { data } = await axios.post('/api/v1/auth/refresh', { refreshToken });
-        const tokens = data.data;
+        const { data: tokens } = await axios.post('/api/v1/auth/refresh', { refreshToken });
         setTokens(tokens.accessToken, tokens.refreshToken);
         processQueue(null, tokens.accessToken);
         originalRequest.headers.Authorization = `Bearer ${tokens.accessToken}`;
@@ -71,6 +70,13 @@ client.interceptors.response.use(
       } finally {
         isRefreshing = false;
       }
+    }
+
+    // 403: 가계부 접근 권한 없음 (삭제된 멤버 등)
+    if (error.response?.status === 403 && error.config?.url?.includes('/budget-books/')) {
+      localStorage.removeItem('moasallim_current_book_id');
+      window.location.href = '/books';
+      return Promise.reject(error);
     }
 
     return Promise.reject(error);

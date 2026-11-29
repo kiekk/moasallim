@@ -26,4 +26,12 @@ interface TransactionRepository {
         startDate: LocalDate,
         endDate: LocalDate,
     ): Long
+
+    fun sumAmountByBudgetBookIdAndTypeAndCategoryAndDateRange(
+        budgetBookId: Long,
+        type: TransactionType,
+        categoryId: Long,
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): Long
 }

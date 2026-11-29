@@ -1,7 +1,9 @@
 package com.moasallim.api.domain.member
 
 enum class OAuthProvider {
-    GOOGLE;
+    GOOGLE,
+    KAKAO,
+    NAVER;
 
     companion object {
         fun from(registrationId: String): OAuthProvider {

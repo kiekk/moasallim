@@ -14,6 +14,9 @@ data class TransactionResponse(
     val amount: Long,
     val description: String?,
     val transactionDate: LocalDate,
+    val paymentType: String?,
+    val paymentDetail: String?,
+    val accountNumber: String?,
 ) {
     companion object {
         fun from(
@@ -32,6 +35,9 @@ data class TransactionResponse(
                 amount = transaction.amount,
                 description = transaction.description,
                 transactionDate = transaction.transactionDate,
+                paymentType = transaction.paymentType?.name,
+                paymentDetail = transaction.paymentDetail,
+                accountNumber = transaction.accountNumber,
             )
         }
     }
