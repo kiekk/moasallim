@@ -40,7 +40,7 @@ class AssetControllerTest @Autowired constructor(
 
     private fun createAccountId(name: String, type: AssetType): Long {
         val json = createAccount(name, type).andReturn().response.contentAsString
-        return objectMapper.readTree(json).get("id").asLong()
+        return objectMapper.readTree(json)["data"]["id"].asLong()
     }
 
     private fun otherBook(): Pair<Long, Long> {
@@ -57,13 +57,13 @@ class AssetControllerTest @Autowired constructor(
     fun createAndList() {
         createAccount("생활비 통장", AssetType.DEPOSIT)
             .andExpect(status().isCreated)
-            .andExpect(jsonPath("$.name").value("생활비 통장"))
+            .andExpect(jsonPath("$.data.name").value("생활비 통장"))
 
         performGet(base)
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(1))
-            .andExpect(jsonPath("$[0].name").value("생활비 통장"))
-            .andExpect(jsonPath("$[0].type").value("DEPOSIT"))
+            .andExpect(jsonPath("$.data.length()").value(1))
+            .andExpect(jsonPath("$.data[0].name").value("생활비 통장"))
+            .andExpect(jsonPath("$.data[0].type").value("DEPOSIT"))
     }
 
     @Test
@@ -74,18 +74,18 @@ class AssetControllerTest @Autowired constructor(
         performPut("$base/$deposit/balances/2026/10", AssetBalanceRequest(3_000_000)).andExpect(status().isOk)
         performPut("$base/$deposit/balances/2026/11", AssetBalanceRequest(3_200_000))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.assetId").value(deposit))
-            .andExpect(jsonPath("$.amount").value(3_200_000))
+            .andExpect(jsonPath("$.data.assetId").value(deposit))
+            .andExpect(jsonPath("$.data.amount").value(3_200_000))
         performPut("$base/$loan/balances/2026/11", AssetBalanceRequest(1_000_000)).andExpect(status().isOk)
 
         performGet("$base/summary?year=2026&month=11")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.netWorth").value(2_200_000))
-            .andExpect(jsonPath("$.totalAssets").value(3_200_000))
-            .andExpect(jsonPath("$.totalLiabilities").value(1_000_000))
-            .andExpect(jsonPath("$.previousNetWorth").value(3_000_000))
-            .andExpect(jsonPath("$.change").value(-800_000))
-            .andExpect(jsonPath("$.accounts.length()").value(2))
+            .andExpect(jsonPath("$.data.netWorth").value(2_200_000))
+            .andExpect(jsonPath("$.data.totalAssets").value(3_200_000))
+            .andExpect(jsonPath("$.data.totalLiabilities").value(1_000_000))
+            .andExpect(jsonPath("$.data.previousNetWorth").value(3_000_000))
+            .andExpect(jsonPath("$.data.change").value(-800_000))
+            .andExpect(jsonPath("$.data.accounts.length()").value(2))
     }
 
     @Test
@@ -96,9 +96,9 @@ class AssetControllerTest @Autowired constructor(
 
         performGet("$base/summary?year=2026&month=11")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.netWorth").value(3_200_000))
-            .andExpect(jsonPath("$.previousNetWorth").value(org.hamcrest.Matchers.nullValue()))
-            .andExpect(jsonPath("$.change").value(org.hamcrest.Matchers.nullValue()))
+            .andExpect(jsonPath("$.data.netWorth").value(3_200_000))
+            .andExpect(jsonPath("$.data.previousNetWorth").value(org.hamcrest.Matchers.nullValue()))
+            .andExpect(jsonPath("$.data.change").value(org.hamcrest.Matchers.nullValue()))
     }
 
     @Test
@@ -117,8 +117,8 @@ class AssetControllerTest @Autowired constructor(
 
         performGet("$base/trend?year=2026&month=11")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(12))
-            .andExpect(jsonPath("$[11].month").value(11))
+            .andExpect(jsonPath("$.data.length()").value(12))
+            .andExpect(jsonPath("$.data[11].month").value(11))
     }
 
     @Test
@@ -128,9 +128,9 @@ class AssetControllerTest @Autowired constructor(
 
         performPatch("$base/$id", mapOf("name" to "비상금", "type" to "SAVINGS", "sortOrder" to 2))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.name").value("비상금"))
-            .andExpect(jsonPath("$.type").value("SAVINGS"))
-            .andExpect(jsonPath("$.sortOrder").value(2))
+            .andExpect(jsonPath("$.data.name").value("비상금"))
+            .andExpect(jsonPath("$.data.type").value("SAVINGS"))
+            .andExpect(jsonPath("$.data.sortOrder").value(2))
     }
 
     @Test
@@ -141,8 +141,8 @@ class AssetControllerTest @Autowired constructor(
 
         performDelete("$base/$id").andExpect(status().isNoContent)
 
-        performGet(base).andExpect(jsonPath("$.length()").value(0))
-        performGet("$base/summary?year=2026&month=11").andExpect(jsonPath("$.netWorth").value(0))
+        performGet(base).andExpect(jsonPath("$.data.length()").value(0))
+        performGet("$base/summary?year=2026&month=11").andExpect(jsonPath("$.data.netWorth").value(0))
     }
 
     @Test
@@ -192,7 +192,7 @@ class AssetControllerTest @Autowired constructor(
 
         createAccount("내 통장", AssetType.DEPOSIT, myBookMemberId)
             .andExpect(status().isCreated)
-            .andExpect(jsonPath("$.ownerMemberId").value(myBookMemberId))
-            .andExpect(jsonPath("$.ownerNickname").isNotEmpty)
+            .andExpect(jsonPath("$.data.ownerMemberId").value(myBookMemberId))
+            .andExpect(jsonPath("$.data.ownerNickname").isNotEmpty)
     }
 }

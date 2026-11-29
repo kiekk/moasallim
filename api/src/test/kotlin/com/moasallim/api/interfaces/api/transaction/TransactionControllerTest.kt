@@ -54,10 +54,10 @@ class TransactionControllerTest @Autowired constructor(
     fun create() {
         performPost("/api/v1/budget-books/$bookId/transactions", createTransactionRequest())
             .andExpect(status().isCreated)
-            .andExpect(jsonPath("$.amount").value(15000))
-            .andExpect(jsonPath("$.type").value("EXPENSE"))
-            .andExpect(jsonPath("$.description").value("점심 식사"))
-            .andExpect(jsonPath("$.categoryName").value("테스트 카테고리"))
+            .andExpect(jsonPath("$.data.amount").value(15000))
+            .andExpect(jsonPath("$.data.type").value("EXPENSE"))
+            .andExpect(jsonPath("$.data.description").value("점심 식사"))
+            .andExpect(jsonPath("$.data.categoryName").value("테스트 카테고리"))
     }
 
     @Test
@@ -70,9 +70,9 @@ class TransactionControllerTest @Autowired constructor(
         // when & then
         performGet("/api/v1/budget-books/$bookId/transactions?year=2025&month=1")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.content.length()").value(1))
-            .andExpect(jsonPath("$.content[0].description").value("1월"))
-            .andExpect(jsonPath("$.totalElements").value(1))
+            .andExpect(jsonPath("$.data.content.length()").value(1))
+            .andExpect(jsonPath("$.data.content[0].description").value("1월"))
+            .andExpect(jsonPath("$.data.totalElements").value(1))
     }
 
     @Test
@@ -80,13 +80,13 @@ class TransactionControllerTest @Autowired constructor(
     fun getById() {
         // given
         val result = performPost("/api/v1/budget-books/$bookId/transactions", createTransactionRequest()).andReturn()
-        val txId = objectMapper.readTree(result.response.contentAsString)["id"].asLong()
+        val txId = objectMapper.readTree(result.response.contentAsString)["data"]["id"].asLong()
 
         // when & then
         performGet("/api/v1/budget-books/$bookId/transactions/$txId")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.id").value(txId))
-            .andExpect(jsonPath("$.amount").value(15000))
+            .andExpect(jsonPath("$.data.id").value(txId))
+            .andExpect(jsonPath("$.data.amount").value(15000))
     }
 
     @Test
@@ -94,7 +94,7 @@ class TransactionControllerTest @Autowired constructor(
     fun update() {
         // given
         val result = performPost("/api/v1/budget-books/$bookId/transactions", createTransactionRequest()).andReturn()
-        val txId = objectMapper.readTree(result.response.contentAsString)["id"].asLong()
+        val txId = objectMapper.readTree(result.response.contentAsString)["data"]["id"].asLong()
 
         // when & then
         performPatch(
@@ -102,8 +102,8 @@ class TransactionControllerTest @Autowired constructor(
             TransactionUpdateRequest(categoryId, bookMemberId, TransactionType.EXPENSE, 20000, "저녁", LocalDate.of(2025, 1, 15))
         )
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.amount").value(20000))
-            .andExpect(jsonPath("$.description").value("저녁"))
+            .andExpect(jsonPath("$.data.amount").value(20000))
+            .andExpect(jsonPath("$.data.description").value("저녁"))
     }
 
     @Test
@@ -111,7 +111,7 @@ class TransactionControllerTest @Autowired constructor(
     fun delete() {
         // given
         val result = performPost("/api/v1/budget-books/$bookId/transactions", createTransactionRequest()).andReturn()
-        val txId = objectMapper.readTree(result.response.contentAsString)["id"].asLong()
+        val txId = objectMapper.readTree(result.response.contentAsString)["data"]["id"].asLong()
 
         // when & then
         performDelete("/api/v1/budget-books/$bookId/transactions/$txId")

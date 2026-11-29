@@ -30,10 +30,10 @@ class BudgetBookControllerTest @Autowired constructor(
     fun create() {
         performPost("/api/v1/budget-books", BudgetBookCreateRequest("우리집 가계부", "가족용"))
             .andExpect(status().isCreated)
-            .andExpect(jsonPath("$.name").value("우리집 가계부"))
-            .andExpect(jsonPath("$.description").value("가족용"))
-            .andExpect(jsonPath("$.ownerId").value(testMemberId))
-            .andExpect(jsonPath("$.inviteCode").isNotEmpty)
+            .andExpect(jsonPath("$.data.name").value("우리집 가계부"))
+            .andExpect(jsonPath("$.data.description").value("가족용"))
+            .andExpect(jsonPath("$.data.ownerId").value(testMemberId))
+            .andExpect(jsonPath("$.data.inviteCode").isNotEmpty)
     }
 
     @Test
@@ -46,7 +46,7 @@ class BudgetBookControllerTest @Autowired constructor(
         // when & then
         performGet("/api/v1/budget-books")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(2))
+            .andExpect(jsonPath("$.data.length()").value(2))
     }
 
     @Test
@@ -58,8 +58,8 @@ class BudgetBookControllerTest @Autowired constructor(
         // when & then
         performGet("/api/v1/budget-books/${book.id}")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.id").value(book.id))
-            .andExpect(jsonPath("$.name").value("테스트 가계부"))
+            .andExpect(jsonPath("$.data.id").value(book.id))
+            .andExpect(jsonPath("$.data.name").value("테스트 가계부"))
     }
 
     @Test
@@ -71,8 +71,8 @@ class BudgetBookControllerTest @Autowired constructor(
         // when & then
         performPatch("/api/v1/budget-books/${book.id}", BudgetBookUpdateRequest("수정된 이름", "설명"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.name").value("수정된 이름"))
-            .andExpect(jsonPath("$.description").value("설명"))
+            .andExpect(jsonPath("$.data.name").value("수정된 이름"))
+            .andExpect(jsonPath("$.data.description").value("설명"))
     }
 
     @Test
@@ -95,8 +95,8 @@ class BudgetBookControllerTest @Autowired constructor(
         // when & then
         performGet("/api/v1/budget-books/${book.id}/members")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(1))
-            .andExpect(jsonPath("$[0].role").value("OWNER"))
+            .andExpect(jsonPath("$.data.length()").value(1))
+            .andExpect(jsonPath("$.data[0].role").value("OWNER"))
     }
 
     @Test
@@ -111,6 +111,6 @@ class BudgetBookControllerTest @Autowired constructor(
         // when & then
         performPost("/api/v1/budget-books/join", JoinByInviteCodeRequest(book.inviteCode, "나의닉네임"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.id").value(book.id))
+            .andExpect(jsonPath("$.data.id").value(book.id))
     }
 }

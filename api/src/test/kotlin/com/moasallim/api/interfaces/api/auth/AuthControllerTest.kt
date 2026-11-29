@@ -18,10 +18,10 @@ class AuthControllerTest @Autowired constructor(
     fun getMe() {
         performGet("/api/v1/auth/me")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.id").value(testMemberId))
-            .andExpect(jsonPath("$.email").value("test@example.com"))
-            .andExpect(jsonPath("$.nickname").value("테스트유저"))
-            .andExpect(jsonPath("$.provider").value("GOOGLE"))
+            .andExpect(jsonPath("$.data.id").value(testMemberId))
+            .andExpect(jsonPath("$.data.email").value("test@example.com"))
+            .andExpect(jsonPath("$.data.nickname").value("테스트유저"))
+            .andExpect(jsonPath("$.data.provider").value("GOOGLE"))
     }
 
     @Test
@@ -33,9 +33,9 @@ class AuthControllerTest @Autowired constructor(
         // when & then
         performPost("/api/v1/auth/refresh", TokenRefreshRequest(refreshToken))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.accessToken").isNotEmpty)
-            .andExpect(jsonPath("$.refreshToken").isNotEmpty)
-            .andExpect(jsonPath("$.expiresIn").isNumber)
+            .andExpect(jsonPath("$.data.accessToken").isNotEmpty)
+            .andExpect(jsonPath("$.data.refreshToken").isNotEmpty)
+            .andExpect(jsonPath("$.data.expiresIn").isNumber)
     }
 
     @Test

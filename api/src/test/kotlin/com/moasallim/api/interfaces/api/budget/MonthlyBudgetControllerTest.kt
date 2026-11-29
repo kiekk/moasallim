@@ -28,9 +28,9 @@ class MonthlyBudgetControllerTest @Autowired constructor(
     fun setMonthlyBudget() {
         performPut("/api/v1/budget-books/$bookId/budgets/2025/1", MonthlyBudgetRequest(3000000))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.year").value(2025))
-            .andExpect(jsonPath("$.month").value(1))
-            .andExpect(jsonPath("$.amount").value(3000000))
+            .andExpect(jsonPath("$.data.year").value(2025))
+            .andExpect(jsonPath("$.data.month").value(1))
+            .andExpect(jsonPath("$.data.amount").value(3000000))
     }
 
     @Test
@@ -42,7 +42,7 @@ class MonthlyBudgetControllerTest @Autowired constructor(
         // when & then
         performGet("/api/v1/budget-books/$bookId/budgets/2025/1")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.amount").value(3000000))
+            .andExpect(jsonPath("$.data.amount").value(3000000))
     }
 
     @Test
@@ -62,6 +62,6 @@ class MonthlyBudgetControllerTest @Autowired constructor(
         // when & then
         performGet("/api/v1/budget-books/$bookId/budgets/2025")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(2))
+            .andExpect(jsonPath("$.data.length()").value(2))
     }
 }

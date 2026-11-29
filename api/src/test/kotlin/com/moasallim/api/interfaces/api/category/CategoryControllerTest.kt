@@ -33,9 +33,9 @@ class CategoryControllerTest @Autowired constructor(
             CategoryCreateRequest("커스텀", CategoryType.EXPENSE, "star", "#FF0000", 100)
         )
             .andExpect(status().isCreated)
-            .andExpect(jsonPath("$.name").value("커스텀"))
-            .andExpect(jsonPath("$.type").value("EXPENSE"))
-            .andExpect(jsonPath("$.icon").value("star"))
+            .andExpect(jsonPath("$.data.name").value("커스텀"))
+            .andExpect(jsonPath("$.data.type").value("EXPENSE"))
+            .andExpect(jsonPath("$.data.icon").value("star"))
     }
 
     @Test
@@ -43,7 +43,7 @@ class CategoryControllerTest @Autowired constructor(
     fun getCategories() {
         performGet("/api/v1/budget-books/$bookId/categories")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(15))
+            .andExpect(jsonPath("$.data.length()").value(15))
     }
 
     @Test
@@ -51,7 +51,7 @@ class CategoryControllerTest @Autowired constructor(
     fun getCategoriesByType() {
         performGet("/api/v1/budget-books/$bookId/categories?type=EXPENSE")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(10))
+            .andExpect(jsonPath("$.data.length()").value(10))
     }
 
     @Test
@@ -62,7 +62,7 @@ class CategoryControllerTest @Autowired constructor(
             "/api/v1/budget-books/$bookId/categories",
             CategoryCreateRequest("원래", CategoryType.EXPENSE)
         ).andReturn()
-        val categoryId = objectMapper.readTree(result.response.contentAsString)["id"].asLong()
+        val categoryId = objectMapper.readTree(result.response.contentAsString)["data"]["id"].asLong()
 
         // when & then
         performPatch(
@@ -70,8 +70,8 @@ class CategoryControllerTest @Autowired constructor(
             CategoryUpdateRequest("수정됨", "edit", "#00FF00", 5)
         )
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.name").value("수정됨"))
-            .andExpect(jsonPath("$.icon").value("edit"))
+            .andExpect(jsonPath("$.data.name").value("수정됨"))
+            .andExpect(jsonPath("$.data.icon").value("edit"))
     }
 
     @Test
@@ -82,11 +82,11 @@ class CategoryControllerTest @Autowired constructor(
             "/api/v1/budget-books/$bookId/categories",
             CategoryCreateRequest("삭제대상", CategoryType.EXPENSE)
         ).andReturn()
-        val categoryId = objectMapper.readTree(result.response.contentAsString)["id"].asLong()
+        val categoryId = objectMapper.readTree(result.response.contentAsString)["data"]["id"].asLong()
 
         // when & then
         performDelete("/api/v1/budget-books/$bookId/categories/$categoryId")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.isActive").value(false))
+            .andExpect(jsonPath("$.data.isActive").value(false))
     }
 }

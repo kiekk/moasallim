@@ -28,8 +28,19 @@ function processQueue(error: unknown, token: string | null) {
   failedQueue = [];
 }
 
+// 서버는 성공 응답을 { meta, data }로 감싸서 보낸다. 호출하는 쪽은 data만 쓴다.
+function unwrap(body: unknown): unknown {
+  if (body && typeof body === 'object' && 'meta' in body && 'data' in body) {
+    return (body as { data: unknown }).data;
+  }
+  return body;
+}
+
 client.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    response.data = unwrap(response.data);
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config;
 
@@ -57,7 +68,8 @@ client.interceptors.response.use(
       }
 
       try {
-        const { data: tokens } = await axios.post('/api/v1/auth/refresh', { refreshToken });
+        const { data: body } = await axios.post('/api/v1/auth/refresh', { refreshToken });
+        const tokens = unwrap(body) as { accessToken: string; refreshToken: string };
         setTokens(tokens.accessToken, tokens.refreshToken);
         processQueue(null, tokens.accessToken);
         originalRequest.headers.Authorization = `Bearer ${tokens.accessToken}`;

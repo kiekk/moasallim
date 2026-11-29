@@ -79,11 +79,11 @@ class StatsControllerTest @Autowired constructor(
         // when & then
         performGet("/api/v1/budget-books/$bookId/stats/dashboard?year=2025&month=1")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.budget.amount").value(3000000))
-            .andExpect(jsonPath("$.budget.usedAmount").value(2000000))
-            .andExpect(jsonPath("$.summary.totalIncome").value(5000000))
-            .andExpect(jsonPath("$.summary.totalExpense").value(2000000))
-            .andExpect(jsonPath("$.summary.balance").value(3000000))
+            .andExpect(jsonPath("$.data.budget.amount").value(3000000))
+            .andExpect(jsonPath("$.data.budget.usedAmount").value(2000000))
+            .andExpect(jsonPath("$.data.summary.totalIncome").value(5000000))
+            .andExpect(jsonPath("$.data.summary.totalExpense").value(2000000))
+            .andExpect(jsonPath("$.data.summary.balance").value(3000000))
     }
 
     @Test
@@ -97,8 +97,8 @@ class StatsControllerTest @Autowired constructor(
         // when & then
         performGet("/api/v1/budget-books/$bookId/stats/top-expenses?year=2025&month=1&limit=2")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(2))
-            .andExpect(jsonPath("$[0].amount").value(80000))
+            .andExpect(jsonPath("$.data.length()").value(2))
+            .andExpect(jsonPath("$.data[0].amount").value(80000))
     }
 
     @Test
@@ -111,7 +111,7 @@ class StatsControllerTest @Autowired constructor(
         // when & then
         performGet("/api/v1/budget-books/$bookId/stats/recent?limit=10")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(2))
+            .andExpect(jsonPath("$.data.length()").value(2))
     }
 
     @Test
@@ -123,8 +123,8 @@ class StatsControllerTest @Autowired constructor(
         // when & then
         performGet("/api/v1/budget-books/$bookId/stats/monthly-trend?year=2025")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.items.length()").value(12))
-            .andExpect(jsonPath("$.items[0].totalExpense").value(100000))
+            .andExpect(jsonPath("$.data.items.length()").value(12))
+            .andExpect(jsonPath("$.data.items[0].totalExpense").value(100000))
     }
 
     @Test
@@ -136,8 +136,8 @@ class StatsControllerTest @Autowired constructor(
         // when & then
         performGet("/api/v1/budget-books/$bookId/stats/daily-trend?year=2025&month=1")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.items.length()").value(31))
-            .andExpect(jsonPath("$.items[0].totalExpense").value(10000))
+            .andExpect(jsonPath("$.data.items.length()").value(31))
+            .andExpect(jsonPath("$.data.items[0].totalExpense").value(10000))
     }
 
     @Test
@@ -150,7 +150,7 @@ class StatsControllerTest @Autowired constructor(
         // when & then
         performGet("/api/v1/budget-books/$bookId/stats/category-breakdown?year=2025&month=1")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.items.length()").value(2))
+            .andExpect(jsonPath("$.data.items.length()").value(2))
     }
 
     @Test
@@ -162,6 +162,6 @@ class StatsControllerTest @Autowired constructor(
         // when & then
         performGet("/api/v1/budget-books/$bookId/stats/annual-trend?startYear=2024&endYear=2025")
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.items.length()").value(2))
+            .andExpect(jsonPath("$.data.items.length()").value(2))
     }
 }
