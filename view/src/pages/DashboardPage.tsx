@@ -7,6 +7,7 @@ import { useCategoryBreakdown } from '@/hooks/useStats';
 import { useTransactions, useCreateTransaction, useUpdateTransaction, useDeleteTransaction } from '@/hooks/useTransactions';
 import { useSetMonthlyBudget } from '@/hooks/useBudget';
 import { useAssetSummary } from '@/hooks/useAssets';
+import { useMembers } from '@/hooks/useMembers';
 import { formatCurrency } from '@/utils/format';
 import Header from '@/components/common/Header';
 import SummaryCards from '@/components/dashboard/SummaryCards';
@@ -37,6 +38,9 @@ export default function DashboardPage() {
   const { data: transactionPage } = useTransactions(bookId, { year, month, page: txPage, size: 20 });
 
   const { data: assetSummary } = useAssetSummary(bookId, year, month);
+  const { data: members } = useMembers(bookId);
+  // 거래의 작성자는 회원 ID가 아니라 가계부 멤버 ID로 저장한다.
+  const myBookMemberId = members?.find((m) => m.memberId === user?.id)?.id;
 
   const createTx = useCreateTransaction(bookId);
   const updateTx = useUpdateTransaction(bookId);
@@ -149,7 +153,7 @@ export default function DashboardPage() {
           </Link>
         )}
 
-        {user && <QuickInput bookId={bookId} memberId={user.id} />}
+        {myBookMemberId != null && <QuickInput bookId={bookId} memberId={myBookMemberId} />}
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 xl:gap-6 items-start">
           <div className="min-w-0 xl:col-span-2 xl:order-1 order-2">

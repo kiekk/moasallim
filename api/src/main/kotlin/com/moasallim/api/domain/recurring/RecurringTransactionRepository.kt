@@ -7,4 +7,5 @@ interface RecurringTransactionRepository {
     fun save(recurringTransaction: RecurringTransaction): RecurringTransaction
     fun deleteById(id: Long)
     fun deleteAllByBudgetBookId(budgetBookId: Long)
+    fun reassignMember(fromMemberId: Long, toMemberId: Long)
 }

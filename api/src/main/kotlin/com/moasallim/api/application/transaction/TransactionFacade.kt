@@ -24,6 +24,7 @@ class TransactionFacade(
     @Transactional
     fun create(bookId: Long, memberId: Long, request: TransactionCreateRequest): TransactionResponse {
         budgetBookService.validateMembership(bookId, memberId)
+        budgetBookService.validateBookMember(bookId, request.memberId)
         val transaction = transactionService.create(
             budgetBookId = bookId,
             categoryId = request.categoryId,
@@ -86,6 +87,7 @@ class TransactionFacade(
     @Transactional
     fun update(bookId: Long, txId: Long, memberId: Long, request: TransactionUpdateRequest): TransactionResponse {
         budgetBookService.validateMembership(bookId, memberId)
+        budgetBookService.validateBookMember(bookId, request.memberId)
         val transaction = transactionService.update(
             id = txId,
             categoryId = request.categoryId,

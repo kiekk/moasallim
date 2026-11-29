@@ -235,7 +235,7 @@ export default function RecurringPage() {
                 >
                   <option value={0}>선택</option>
                   {members.map((m) => (
-                    <option key={m.memberId} value={m.memberId}>{m.nickname}</option>
+                    <option key={m.id} value={m.id}>{m.nickname ?? m.memberNickname}</option>
                   ))}
                 </select>
               </label>

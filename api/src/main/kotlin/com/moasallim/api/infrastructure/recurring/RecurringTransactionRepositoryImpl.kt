@@ -33,4 +33,8 @@ class RecurringTransactionRepositoryImpl(
     override fun deleteAllByBudgetBookId(budgetBookId: Long) {
         recurringTransactionJpaRepository.deleteAllByBudgetBookId(budgetBookId)
     }
+
+    override fun reassignMember(fromMemberId: Long, toMemberId: Long) {
+        recurringTransactionJpaRepository.reassignMember(fromMemberId, toMemberId)
+    }
 }

@@ -44,7 +44,7 @@ export default function MembersPage() {
   };
 
   const handleRemove = (memberId: number, name: string) => {
-    if (window.confirm(`${name}님을 가계부에서 내보내시겠습니까?`)) {
+    if (window.confirm(`${name}님을 가계부에서 내보내시겠습니까?\n${name}님이 쓴 내역과 정기지출은 지워지지 않고 가계부 소유자 이름으로 바뀝니다.`)) {
       removeMember.mutate(memberId);
     }
   };

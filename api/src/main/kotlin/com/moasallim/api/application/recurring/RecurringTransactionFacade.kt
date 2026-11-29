@@ -18,6 +18,7 @@ class RecurringTransactionFacade(
     @Transactional
     fun create(bookId: Long, memberId: Long, request: RecurringTransactionCreateRequest): RecurringTransactionResponse {
         budgetBookService.validateMembership(bookId, memberId)
+        budgetBookService.validateBookMember(bookId, request.memberId)
         val recurringTransaction = recurringTransactionService.create(
             budgetBookId = bookId,
             categoryId = request.categoryId,
@@ -42,6 +43,7 @@ class RecurringTransactionFacade(
     @Transactional
     fun update(bookId: Long, id: Long, memberId: Long, request: RecurringTransactionUpdateRequest): RecurringTransactionResponse {
         budgetBookService.validateMembership(bookId, memberId)
+        budgetBookService.validateBookMember(bookId, request.memberId)
         val recurringTransaction = recurringTransactionService.update(
             id = id,
             categoryId = request.categoryId,

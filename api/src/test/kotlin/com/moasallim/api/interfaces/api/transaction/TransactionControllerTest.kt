@@ -117,4 +117,18 @@ class TransactionControllerTest @Autowired constructor(
         performDelete("/api/v1/budget-books/$bookId/transactions/$txId")
             .andExpect(status().isNoContent)
     }
+
+    @Test
+    @DisplayName("이 가계부의 멤버가 아닌 작성자로는 거래를 만들 수 없다")
+    fun createWithMemberOutsideBook() {
+        val otherBook = budgetBookFacade.create(testMemberId, BudgetBookCreateRequest("다른 가계부"))
+        val otherBookMemberId = budgetBookMemberRepository.findAllByBudgetBookId(otherBook.id).first().id!!
+        val request = TransactionCreateRequest(
+            categoryId, otherBookMemberId, TransactionType.EXPENSE, 15000, "점심", LocalDate.of(2025, 1, 15),
+        )
+
+        performPost("/api/v1/budget-books/$bookId/transactions", request)
+            .andExpect(status().isNotFound)
+            .andExpect(jsonPath("$.meta.errorCode").value("BUDGET_BOOK_MEMBER_NOT_FOUND"))
+    }
 }

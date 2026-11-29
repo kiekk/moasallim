@@ -80,6 +80,14 @@ class BudgetBookService(
             ?: throw CoreException(ErrorType.BUDGET_BOOK_MEMBER_NOT_FOUND)
     }
 
+    /** bookMemberId(budget_book_members.id)가 이 가계부의 멤버인지 확인한다. */
+    fun validateBookMember(budgetBookId: Long, bookMemberId: Long) {
+        val bookMember = budgetBookMemberRepository.findById(bookMemberId)
+        if (bookMember == null || bookMember.budgetBookId != budgetBookId) {
+            throw CoreException(ErrorType.BUDGET_BOOK_MEMBER_NOT_FOUND)
+        }
+    }
+
     @Transactional
     fun addOwner(budgetBookId: Long, memberId: Long, nickname: String?): BudgetBookMember {
         val bookMember = BudgetBookMember.createOwner(budgetBookId, memberId, nickname)

@@ -2,12 +2,13 @@ package com.moasallim.api.infrastructure.transaction
 
 import com.moasallim.api.domain.transaction.Transaction
 import com.moasallim.api.domain.transaction.TransactionType
+import java.time.LocalDate
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
-import java.time.LocalDate
 
 interface TransactionJpaRepository : JpaRepository<Transaction, Long> {
 
@@ -86,4 +87,8 @@ interface TransactionJpaRepository : JpaRepository<Transaction, Long> {
     ): Long
 
     fun deleteAllByBudgetBookId(budgetBookId: Long)
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE Transaction t SET t.memberId = :toMemberId WHERE t.memberId = :fromMemberId")
+    fun reassignMember(@Param("fromMemberId") fromMemberId: Long, @Param("toMemberId") toMemberId: Long): Int
 }

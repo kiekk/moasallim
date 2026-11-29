@@ -13,6 +13,7 @@ import com.moasallim.api.domain.maintenancefee.MaintenanceFeeService
 import com.moasallim.api.domain.notification.NotificationSettingsService
 import com.moasallim.api.domain.recurring.RecurringTransactionService
 import com.moasallim.api.domain.spendingoal.SpendingGoalService
+import com.moasallim.api.domain.transaction.TransactionService
 import com.moasallim.api.domain.transaction.TransactionType
 import com.moasallim.api.domain.unitprice.UnitPriceService
 import com.moasallim.api.domain.unitprice.UnitPriceType
@@ -49,6 +50,7 @@ class BudgetBookFacadeTest @Autowired constructor(
     private val notificationSettingsService: NotificationSettingsService,
     private val maintenanceFeeService: MaintenanceFeeService,
     private val jdbcTemplate: JdbcTemplate,
+    private val transactionService: TransactionService,
 ) : IntegrationTest() {
 
     private lateinit var owner: Member
@@ -332,5 +334,48 @@ class BudgetBookFacadeTest @Autowired constructor(
         // then
         val count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM maintenance_fees WHERE budget_book_id = ?", Long::class.java, created.id)
         assertThat(count).isEqualTo(1L)
+    }
+
+    private fun joinAndRecord(): Triple<Long, Long, Long> {
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+        budgetBookFacade.joinByInviteCode(otherMember.id!!, JoinByInviteCodeRequest(created.inviteCode, "멤버"))
+        val members = budgetBookFacade.getMembers(created.id, owner.id!!)
+        val ownerBookMemberId = members.first { it.memberId == owner.id }.id
+        val otherBookMemberId = members.first { it.memberId == otherMember.id }.id
+        val categoryId = categoryService.getAllByBudgetBookIdAndType(created.id, CategoryType.EXPENSE).first().id!!
+        val tx = transactionService.create(
+            created.id, categoryId, otherBookMemberId, TransactionType.EXPENSE, 12_000, "점심", LocalDate.of(2026, 11, 1), null, null, null,
+        )
+        recurringTransactionService.create(created.id, categoryId, otherBookMemberId, TransactionType.EXPENSE, 55_000, "통신비", null, null, null, 10)
+        return Triple(created.id, ownerBookMemberId, tx.id!!)
+    }
+
+    @Test
+    @DisplayName("내역을 쓴 멤버를 내보내면 그 내역과 정기지출은 소유자 이름으로 남는다")
+    fun removeMemberHandsOverRecords() {
+        // given
+        val (bookId, ownerBookMemberId, txId) = joinAndRecord()
+
+        // when
+        budgetBookFacade.removeMember(bookId, otherMember.id!!, owner.id!!)
+
+        // then
+        assertThat(transactionService.getById(txId).memberId).isEqualTo(ownerBookMemberId)
+        assertThat(recurringTransactionService.getAllByBudgetBookId(bookId).map { it.memberId }).containsOnly(ownerBookMemberId)
+        assertThat(budgetBookFacade.getMembers(bookId, owner.id!!)).hasSize(1)
+    }
+
+    @Test
+    @DisplayName("내역을 쓴 멤버가 탈퇴하면 그 내역과 정기지출은 소유자 이름으로 남는다")
+    fun leaveHandsOverRecords() {
+        // given
+        val (bookId, ownerBookMemberId, txId) = joinAndRecord()
+
+        // when
+        budgetBookFacade.leave(bookId, otherMember.id!!)
+
+        // then
+        assertThat(transactionService.getById(txId).memberId).isEqualTo(ownerBookMemberId)
+        assertThat(recurringTransactionService.getAllByBudgetBookId(bookId).map { it.memberId }).containsOnly(ownerBookMemberId)
     }
 }

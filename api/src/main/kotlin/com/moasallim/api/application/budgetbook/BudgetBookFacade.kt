@@ -108,18 +108,27 @@ class BudgetBookFacade(
 
     @Transactional
     fun removeMember(bookId: Long, targetMemberId: Long, requesterId: Long) {
-        clearAssetOwner(bookId, targetMemberId)
+        handOverRecords(bookId, targetMemberId)
         budgetBookService.removeMember(bookId, targetMemberId, requesterId)
     }
 
     @Transactional
     fun leave(bookId: Long, memberId: Long) {
-        clearAssetOwner(bookId, memberId)
+        handOverRecords(bookId, memberId)
         budgetBookService.leave(bookId, memberId)
     }
 
-    private fun clearAssetOwner(bookId: Long, memberId: Long) {
-        val bookMember = budgetBookService.getMembers(bookId).firstOrNull { it.memberId == memberId } ?: return
-        assetService.clearOwner(bookMember.id!!)
+    /**
+     * 나가는 멤버의 기록을 정리한다. 자산 계좌는 공동으로, 거래와 정기지출은 소유자 이름으로 넘긴다.
+     * 내역 자체는 가계부의 기록이므로 지우지 않는다.
+     */
+    private fun handOverRecords(bookId: Long, memberId: Long) {
+        val members = budgetBookService.getMembers(bookId)
+        val leaving = members.firstOrNull { it.memberId == memberId } ?: return
+        if (leaving.isOwner()) return
+        val owner = members.first { it.isOwner() }
+        assetService.clearOwner(leaving.id!!)
+        transactionService.reassignMember(leaving.id!!, owner.id!!)
+        recurringTransactionService.reassignMember(leaving.id!!, owner.id!!)
     }
 }

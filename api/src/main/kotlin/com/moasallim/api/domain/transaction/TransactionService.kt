@@ -101,4 +101,10 @@ class TransactionService(
     fun deleteAllByBudgetBookId(budgetBookId: Long) {
         transactionRepository.deleteAllByBudgetBookId(budgetBookId)
     }
+
+    /** 가계부 멤버(budget_book_members.id)가 쓴 기록의 작성자를 다른 멤버로 바꾼다. */
+    @Transactional
+    fun reassignMember(fromMemberId: Long, toMemberId: Long) {
+        transactionRepository.reassignMember(fromMemberId, toMemberId)
+    }
 }

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useCategories } from '@/hooks/useCategories';
 import { useMembers } from '@/hooks/useMembers';
 import { useBudgetBookContext } from '@/contexts/BudgetBookContext';
+import { useAuthContext } from '@/contexts/AuthContext';
 import { todayLocal } from '@/utils/format';
 import type { TransactionResponse, TransactionType, PaymentType } from '@/types/transaction';
 
@@ -33,6 +34,7 @@ export default function TransactionForm({ initialData, onClose, onSubmit }: Tran
 
   const { data: categories } = useCategories(currentBookId, type);
   const { data: members } = useMembers(currentBookId);
+  const { user } = useAuthContext();
 
   const [formData, setFormData] = useState({
     amount: initialData?.amount.toString() || '',
@@ -53,9 +55,10 @@ export default function TransactionForm({ initialData, onClose, onSubmit }: Tran
 
   useEffect(() => {
     if (members?.length && !formData.memberId) {
-      setFormData((prev) => ({ ...prev, memberId: String(members[0].memberId) }));
+      const mine = members.find((m) => m.memberId === user?.id) ?? members[0];
+      setFormData((prev) => ({ ...prev, memberId: String(mine.id) }));
     }
-  }, [members, formData.memberId]);
+  }, [members, formData.memberId, user?.id]);
 
   useEffect(() => {
     if (!initialData && categories?.length) {
@@ -141,7 +144,7 @@ export default function TransactionForm({ initialData, onClose, onSubmit }: Tran
                   className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-blue-100 transition-all cursor-pointer appearance-none"
                 >
                   {members?.map((m) => (
-                    <option key={m.memberId} value={m.memberId}>
+                    <option key={m.id} value={m.id}>
                       {m.nickname || m.memberNickname}
                     </option>
                   ))}

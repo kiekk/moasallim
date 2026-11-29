@@ -34,4 +34,5 @@ interface TransactionRepository {
         startDate: LocalDate,
         endDate: LocalDate,
     ): Long
+    fun reassignMember(fromMemberId: Long, toMemberId: Long)
 }

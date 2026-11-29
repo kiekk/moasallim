@@ -70,4 +70,8 @@ class TransactionRepositoryImpl(
     ): Long {
         return transactionJpaRepository.sumAmountByBudgetBookIdAndTypeAndCategoryAndDateRange(budgetBookId, type, categoryId, startDate, endDate)
     }
+
+    override fun reassignMember(fromMemberId: Long, toMemberId: Long) {
+        transactionJpaRepository.reassignMember(fromMemberId, toMemberId)
+    }
 }
