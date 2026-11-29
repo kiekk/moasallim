@@ -215,12 +215,14 @@ class StatsFacade(
         val categories = categoryService.getAllByBudgetBookId(bookId)
         val categoryMap = categories.associateBy { it.id!! }
 
-        val totalAmount = transactions.sumOf { it.amount }
+        // 비율은 같은 종류(수입끼리, 지출끼리) 안에서 계산한다. 수입을 섞으면 지출 비율이 작게 나온다.
+        val totalByType = transactions.groupBy { it.type }.mapValues { (_, txList) -> txList.sumOf { it.amount } }
 
         val grouped = transactions.groupBy { it.categoryId }
         val items = grouped.map { (catId, txList) ->
             val category = categoryMap[catId]
             val amount = txList.sumOf { it.amount }
+            val totalAmount = totalByType[txList.first().type] ?: 0L
             val percentage = if (totalAmount > 0) {
                 (amount.toDouble() / totalAmount * 100).let { Math.round(it * 100) / 100.0 }
             } else 0.0

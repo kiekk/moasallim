@@ -154,6 +154,20 @@ class StatsControllerTest @Autowired constructor(
     }
 
     @Test
+    @DisplayName("카테고리 비율은 수입과 지출을 섞지 않고 같은 종류 안에서 계산한다")
+    fun categoryBreakdownPercentagePerType() {
+        // given
+        createExpense(100000, LocalDate.of(2025, 1, 10))
+        createIncome(500000, LocalDate.of(2025, 1, 1))
+
+        // when & then
+        performGet("/api/v1/budget-books/$bookId/stats/category-breakdown?year=2025&month=1")
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.data.items[?(@.type == 'EXPENSE')].percentage").value(100.0))
+            .andExpect(jsonPath("$.data.items[?(@.type == 'INCOME')].percentage").value(100.0))
+    }
+
+    @Test
     @DisplayName("연간 추이를 조회할 수 있다")
     fun getAnnualTrend() {
         // given
