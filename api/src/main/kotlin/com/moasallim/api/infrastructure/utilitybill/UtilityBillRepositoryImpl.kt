@@ -29,4 +29,8 @@ class UtilityBillRepositoryImpl(
     override fun deleteById(id: Long) {
         utilityBillJpaRepository.deleteById(id)
     }
+
+    override fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        utilityBillJpaRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
 }

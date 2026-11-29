@@ -37,4 +37,8 @@ class FoodWasteRepositoryImpl(
     override fun deleteById(id: Long) {
         foodWasteJpaRepository.deleteById(id)
     }
+
+    override fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        foodWasteJpaRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
 }

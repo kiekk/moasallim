@@ -25,4 +25,12 @@ class MaintenanceFeeRepositoryImpl(
     override fun deleteById(id: Long) {
         maintenanceFeeJpaRepository.deleteById(id)
     }
+
+    override fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        maintenanceFeeJpaRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
+
+    override fun findAllByBudgetBookId(budgetBookId: Long): List<MaintenanceFee> {
+        return maintenanceFeeJpaRepository.findAllByBudgetBookId(budgetBookId)
+    }
 }

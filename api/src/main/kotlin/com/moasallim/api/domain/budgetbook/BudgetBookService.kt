@@ -49,6 +49,10 @@ class BudgetBookService(
         budgetBookRepository.deleteById(id)
     }
 
+    fun validateOwnership(budgetBookId: Long, memberId: Long) {
+        validateOwner(getById(budgetBookId), memberId)
+    }
+
     @Transactional
     fun regenerateInviteCode(budgetBookId: Long, memberId: Long): String {
         val budgetBook = getById(budgetBookId)

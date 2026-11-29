@@ -7,6 +7,17 @@ import com.moasallim.api.domain.asset.AssetAccountRepository
 import com.moasallim.api.domain.asset.AssetService
 import com.moasallim.api.domain.asset.AssetType
 import com.moasallim.api.domain.category.CategoryService
+import com.moasallim.api.domain.category.CategoryType
+import com.moasallim.api.domain.foodwaste.FoodWasteService
+import com.moasallim.api.domain.maintenancefee.MaintenanceFeeService
+import com.moasallim.api.domain.notification.NotificationSettingsService
+import com.moasallim.api.domain.recurring.RecurringTransactionService
+import com.moasallim.api.domain.spendingoal.SpendingGoalService
+import com.moasallim.api.domain.transaction.TransactionType
+import com.moasallim.api.domain.unitprice.UnitPriceService
+import com.moasallim.api.domain.unitprice.UnitPriceType
+import com.moasallim.api.domain.utilitybill.UtilityBillService
+import com.moasallim.api.domain.utilitybill.UtilityBillType
 import com.moasallim.api.domain.member.Member
 import com.moasallim.api.domain.member.MemberRepository
 import com.moasallim.api.domain.member.OAuthProvider
@@ -20,6 +31,9 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.jdbc.core.JdbcTemplate
+import java.math.BigDecimal
+import java.time.LocalDate
 
 class BudgetBookFacadeTest @Autowired constructor(
     private val budgetBookFacade: BudgetBookFacade,
@@ -27,6 +41,14 @@ class BudgetBookFacadeTest @Autowired constructor(
     private val categoryService: CategoryService,
     private val assetService: AssetService,
     private val assetAccountRepository: AssetAccountRepository,
+    private val recurringTransactionService: RecurringTransactionService,
+    private val spendingGoalService: SpendingGoalService,
+    private val foodWasteService: FoodWasteService,
+    private val utilityBillService: UtilityBillService,
+    private val unitPriceService: UnitPriceService,
+    private val notificationSettingsService: NotificationSettingsService,
+    private val maintenanceFeeService: MaintenanceFeeService,
+    private val jdbcTemplate: JdbcTemplate,
 ) : IntegrationTest() {
 
     private lateinit var owner: Member
@@ -261,5 +283,54 @@ class BudgetBookFacadeTest @Autowired constructor(
 
         // then
         assertThat(assetService.getAccount(created.id, account.id!!).ownerMemberId).isEqualTo(ownerBookMemberId)
+    }
+
+    @Test
+    @DisplayName("정기지출·목표·관리비 등 부가 기록이 있는 가계부도 삭제되고 기록이 남지 않는다")
+    fun deleteWithAllRelatedRecords() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+        val bookId = created.id
+        val bookMemberId = budgetBookFacade.getMembers(bookId, owner.id!!).first().id
+        val categoryId = categoryService.getAllByBudgetBookIdAndType(bookId, CategoryType.EXPENSE).first().id!!
+        recurringTransactionService.create(bookId, categoryId, bookMemberId, TransactionType.EXPENSE, 850_000, "월세", null, null, null, 5)
+        spendingGoalService.create(bookId, categoryId, 2026, 11, 300_000, "식비 줄이기")
+        foodWasteService.create(bookId, LocalDate.of(2026, 11, 1), BigDecimal("1.5"), null)
+        utilityBillService.create(bookId, 2026, 11, UtilityBillType.GAS, 40_000, null)
+        unitPriceService.upsert(bookId, UnitPriceType.GAS, BigDecimal("20.5"), "m³", null)
+        notificationSettingsService.getOrCreate(owner.id!!, bookId)
+        maintenanceFeeService.create(bookId, 2026, 11, 150_000, null, null)
+
+        // when
+        budgetBookFacade.delete(bookId, owner.id!!)
+
+        // then
+        val tables = listOf(
+            "recurring_transactions", "spending_goals", "food_waste_records", "utility_bills",
+            "unit_prices", "notification_settings", "maintenance_fees",
+        )
+        tables.forEach { table ->
+            val count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM $table WHERE budget_book_id = ?", Long::class.java, bookId)
+            assertThat(count).describedAs(table).isEqualTo(0L)
+        }
+    }
+
+    @Test
+    @DisplayName("소유자가 아닌 멤버가 가계부를 삭제하려 하면 거절되고 기록은 그대로다")
+    fun deleteByNonOwnerKeepsRecords() {
+        // given
+        val created = budgetBookFacade.create(owner.id!!, BudgetBookCreateRequest("테스트"))
+        budgetBookFacade.joinByInviteCode(otherMember.id!!, JoinByInviteCodeRequest(created.inviteCode, "멤버"))
+        maintenanceFeeService.create(created.id, 2026, 11, 150_000, null, null)
+
+        // when
+        assertThatThrownBy { budgetBookFacade.delete(created.id, otherMember.id!!) }
+            .isInstanceOf(CoreException::class.java)
+            .extracting("errorType")
+            .isEqualTo(ErrorType.BUDGET_BOOK_OWNER_ONLY)
+
+        // then
+        val count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM maintenance_fees WHERE budget_book_id = ?", Long::class.java, created.id)
+        assertThat(count).isEqualTo(1L)
     }
 }

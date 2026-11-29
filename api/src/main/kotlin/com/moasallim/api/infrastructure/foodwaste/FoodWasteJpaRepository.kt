@@ -11,4 +11,6 @@ interface FoodWasteJpaRepository : JpaRepository<FoodWasteRecord, Long> {
         startDate: LocalDate,
         endDate: LocalDate,
     ): List<FoodWasteRecord>
+
+    fun deleteAllByBudgetBookId(budgetBookId: Long)
 }

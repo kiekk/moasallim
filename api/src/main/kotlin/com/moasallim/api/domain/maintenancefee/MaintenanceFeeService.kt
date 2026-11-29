@@ -58,4 +58,13 @@ class MaintenanceFeeService(
         getById(id)
         maintenanceFeeRepository.deleteById(id)
     }
+
+    fun getAllByBudgetBookId(budgetBookId: Long): List<MaintenanceFee> {
+        return maintenanceFeeRepository.findAllByBudgetBookId(budgetBookId)
+    }
+
+    @Transactional
+    fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        maintenanceFeeRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
 }

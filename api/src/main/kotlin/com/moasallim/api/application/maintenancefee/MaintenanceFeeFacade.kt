@@ -121,4 +121,16 @@ class MaintenanceFeeFacade(
         fileStorageService.delete(supabaseProperties.bucket, attachment.storagePath)
         maintenanceFeeAttachmentRepository.deleteById(attachmentId)
     }
+
+    /** 가계부 삭제용. 권한 확인은 호출하는 쪽에서 끝낸 뒤에 부른다. */
+    @Transactional
+    fun deleteAllByBudgetBookId(bookId: Long) {
+        maintenanceFeeService.getAllByBudgetBookId(bookId).forEach { fee ->
+            maintenanceFeeAttachmentRepository.findAllByMaintenanceFeeId(fee.id!!).forEach { attachment ->
+                fileStorageService.delete(supabaseProperties.bucket, attachment.storagePath)
+                maintenanceFeeAttachmentRepository.deleteById(attachment.id!!)
+            }
+        }
+        maintenanceFeeService.deleteAllByBudgetBookId(bookId)
+    }
 }

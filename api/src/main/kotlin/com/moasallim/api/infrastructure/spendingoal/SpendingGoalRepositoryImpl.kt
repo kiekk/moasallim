@@ -25,4 +25,8 @@ class SpendingGoalRepositoryImpl(
     override fun deleteById(id: Long) {
         spendingGoalJpaRepository.deleteById(id)
     }
+
+    override fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        spendingGoalJpaRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
 }

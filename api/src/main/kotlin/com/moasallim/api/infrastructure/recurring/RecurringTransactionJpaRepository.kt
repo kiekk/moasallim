@@ -8,4 +8,6 @@ interface RecurringTransactionJpaRepository : JpaRepository<RecurringTransaction
     fun findAllByBudgetBookId(budgetBookId: Long): List<RecurringTransaction>
 
     fun findAllByIsActiveTrueAndDayOfMonth(dayOfMonth: Int): List<RecurringTransaction>
+
+    fun deleteAllByBudgetBookId(budgetBookId: Long)
 }

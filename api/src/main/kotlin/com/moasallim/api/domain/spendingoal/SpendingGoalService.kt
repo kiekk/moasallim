@@ -52,4 +52,9 @@ class SpendingGoalService(
         getById(id)
         spendingGoalRepository.deleteById(id)
     }
+
+    @Transactional
+    fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        spendingGoalRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
 }

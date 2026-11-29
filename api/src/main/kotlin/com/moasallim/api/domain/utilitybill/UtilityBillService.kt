@@ -56,4 +56,9 @@ class UtilityBillService(
         getById(id)
         utilityBillRepository.deleteById(id)
     }
+
+    @Transactional
+    fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        utilityBillRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
 }

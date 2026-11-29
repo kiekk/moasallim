@@ -35,4 +35,9 @@ class NotificationSettingsService(
         )
         return notificationSettingsRepository.save(settings)
     }
+
+    @Transactional
+    fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        notificationSettingsRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
 }

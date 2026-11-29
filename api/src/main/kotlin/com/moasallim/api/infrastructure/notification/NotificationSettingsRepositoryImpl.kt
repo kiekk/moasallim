@@ -16,4 +16,8 @@ class NotificationSettingsRepositoryImpl(
     override fun save(notificationSettings: NotificationSettings): NotificationSettings {
         return notificationSettingsJpaRepository.save(notificationSettings)
     }
+
+    override fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        notificationSettingsJpaRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
 }

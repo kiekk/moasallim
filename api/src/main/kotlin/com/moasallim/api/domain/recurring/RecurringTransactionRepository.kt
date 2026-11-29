@@ -6,4 +6,5 @@ interface RecurringTransactionRepository {
     fun findAllActiveByDayOfMonth(dayOfMonth: Int): List<RecurringTransaction>
     fun save(recurringTransaction: RecurringTransaction): RecurringTransaction
     fun deleteById(id: Long)
+    fun deleteAllByBudgetBookId(budgetBookId: Long)
 }

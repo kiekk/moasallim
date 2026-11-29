@@ -54,4 +54,9 @@ class UnitPriceService(
         getById(id)
         unitPriceRepository.deleteById(id)
     }
+
+    @Transactional
+    fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        unitPriceRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
 }

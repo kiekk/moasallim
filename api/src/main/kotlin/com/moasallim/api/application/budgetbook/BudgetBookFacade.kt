@@ -6,12 +6,19 @@ import com.moasallim.api.application.budgetbook.request.JoinByInviteCodeRequest
 import com.moasallim.api.application.budgetbook.response.BudgetBookMemberResponse
 import com.moasallim.api.application.budgetbook.response.BudgetBookResponse
 import com.moasallim.api.application.budgetbook.response.InviteCodeResponse
+import com.moasallim.api.application.maintenancefee.MaintenanceFeeFacade
 import com.moasallim.api.domain.asset.AssetService
 import com.moasallim.api.domain.budget.MonthlyBudgetService
 import com.moasallim.api.domain.budgetbook.BudgetBookService
 import com.moasallim.api.domain.category.CategoryService
+import com.moasallim.api.domain.foodwaste.FoodWasteService
 import com.moasallim.api.domain.member.MemberService
+import com.moasallim.api.domain.notification.NotificationSettingsService
+import com.moasallim.api.domain.recurring.RecurringTransactionService
+import com.moasallim.api.domain.spendingoal.SpendingGoalService
 import com.moasallim.api.domain.transaction.TransactionService
+import com.moasallim.api.domain.unitprice.UnitPriceService
+import com.moasallim.api.domain.utilitybill.UtilityBillService
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
@@ -24,6 +31,13 @@ class BudgetBookFacade(
     private val transactionService: TransactionService,
     private val monthlyBudgetService: MonthlyBudgetService,
     private val assetService: AssetService,
+    private val recurringTransactionService: RecurringTransactionService,
+    private val spendingGoalService: SpendingGoalService,
+    private val foodWasteService: FoodWasteService,
+    private val utilityBillService: UtilityBillService,
+    private val unitPriceService: UnitPriceService,
+    private val notificationSettingsService: NotificationSettingsService,
+    private val maintenanceFeeFacade: MaintenanceFeeFacade,
 ) {
 
     @Transactional
@@ -54,10 +68,19 @@ class BudgetBookFacade(
 
     @Transactional
     fun delete(bookId: Long, memberId: Long) {
+        // 첨부 파일 삭제는 되돌릴 수 없으므로 소유자 확인을 가장 먼저 한다.
+        budgetBookService.validateOwnership(bookId, memberId)
         transactionService.deleteAllByBudgetBookId(bookId)
+        recurringTransactionService.deleteAllByBudgetBookId(bookId)
+        spendingGoalService.deleteAllByBudgetBookId(bookId)
         categoryService.deleteAllByBudgetBookId(bookId)
         monthlyBudgetService.deleteAllByBudgetBookId(bookId)
         assetService.deleteAllByBudgetBookId(bookId)
+        foodWasteService.deleteAllByBudgetBookId(bookId)
+        utilityBillService.deleteAllByBudgetBookId(bookId)
+        unitPriceService.deleteAllByBudgetBookId(bookId)
+        notificationSettingsService.deleteAllByBudgetBookId(bookId)
+        maintenanceFeeFacade.deleteAllByBudgetBookId(bookId)
         budgetBookService.delete(bookId, memberId)
     }
 

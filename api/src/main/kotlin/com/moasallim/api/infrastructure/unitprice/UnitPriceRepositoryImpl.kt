@@ -30,4 +30,8 @@ class UnitPriceRepositoryImpl(
     override fun deleteById(id: Long) {
         unitPriceJpaRepository.deleteById(id)
     }
+
+    override fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        unitPriceJpaRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
 }

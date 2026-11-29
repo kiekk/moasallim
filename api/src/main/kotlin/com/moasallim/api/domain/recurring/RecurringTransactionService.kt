@@ -94,4 +94,9 @@ class RecurringTransactionService(
         getById(id)
         recurringTransactionRepository.deleteById(id)
     }
+
+    @Transactional
+    fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        recurringTransactionRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
 }

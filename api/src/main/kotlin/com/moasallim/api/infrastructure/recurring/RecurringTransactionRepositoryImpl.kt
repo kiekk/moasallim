@@ -29,4 +29,8 @@ class RecurringTransactionRepositoryImpl(
     override fun deleteById(id: Long) {
         recurringTransactionJpaRepository.deleteById(id)
     }
+
+    override fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        recurringTransactionJpaRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
 }

@@ -6,4 +6,5 @@ interface UnitPriceRepository {
     fun findAllByBudgetBookId(budgetBookId: Long): List<UnitPrice>
     fun save(unitPrice: UnitPrice): UnitPrice
     fun deleteById(id: Long)
+    fun deleteAllByBudgetBookId(budgetBookId: Long)
 }

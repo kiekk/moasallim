@@ -63,4 +63,9 @@ class FoodWasteService(
         getById(id)
         foodWasteRepository.deleteById(id)
     }
+
+    @Transactional
+    fun deleteAllByBudgetBookId(budgetBookId: Long) {
+        foodWasteRepository.deleteAllByBudgetBookId(budgetBookId)
+    }
 }
